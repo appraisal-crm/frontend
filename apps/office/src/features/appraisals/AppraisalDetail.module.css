@@ -64,12 +64,14 @@
   overflow-wrap: anywhere;
 }
 .compKey {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
   margin-right: var(--space-1);
+}
+.compVal {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: var(--text-sm);
 }
 .compEmpty {
   margin: 0;

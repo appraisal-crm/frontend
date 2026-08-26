@@ -46,6 +46,8 @@ with auth headers in features).
 
 - Feature folder per aggregate: `features/<name>/queries.ts` (react-query hooks)
   + table/row/detail components + CSS modules. Pages in `pages/` are thin wrappers.
+  - `features/appraisals/ApartmentCalculator.tsx`: interactive 4-analog valuation engine with live step-by-step breakdown.
+  - `features/formulas/FormulasEditor.tsx`: admin formula & coefficient settings (`/formulas` page) with drag-and-drop reordering.
 - Query keys: `['office', '<plural>']` for lists, `['office', '<singular>', id]`
   for details; mutations `setQueryData` the detail and invalidate the list.
 - Errors: `ApiError` from api-client; map statuses in the component
