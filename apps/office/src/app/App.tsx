@@ -7,6 +7,7 @@ import { AppraisalPage } from '../pages/AppraisalPage';
 import { AppraisalsPage } from '../pages/AppraisalsPage';
 import { CallbackPage } from '../pages/CallbackPage';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
+import { FormulasPage } from '../pages/FormulasPage';
 import { InspectionPage } from '../pages/InspectionPage';
 import { InspectionsPage } from '../pages/InspectionsPage';
 import { RequestsPage } from '../pages/RequestsPage';
@@ -62,6 +63,14 @@ export function App() {
             element={
               <RequireRole anyOf={['appraiser', 'admin']}>
                 <AppraisalPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="formulas"
+            element={
+              <RequireRole anyOf={['admin']}>
+                <FormulasPage />
               </RequireRole>
             }
           />

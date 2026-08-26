@@ -9,7 +9,6 @@ export function AppraisalsTable({ appraisals }: { appraisals: Appraisal[] }) {
     <div className={styles.table}>
       <div className={styles.head}>
         <span>{t('appraisals.colAppraisal')}</span>
-        <span>{t('appraisals.colAppraiser')}</span>
         <span>{t('appraisals.colValue')}</span>
         <span>{t('appraisals.colStatus')}</span>
         <span />

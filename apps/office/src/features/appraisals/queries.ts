@@ -113,3 +113,17 @@ export function useCompleteAppraisal() {
     },
   });
 }
+
+export function useApplyApartmentCalculation(id: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: import('@appraisal/api-client').ApartmentCalculationInput) =>
+      api.appraisals.calculateApartment(id, input),
+    onSuccess: (updated) => {
+      qc.setQueryData(appraisalKey(id), updated);
+      void qc.invalidateQueries({ queryKey: APPRAISALS_KEY });
+    },
+  });
+}
+

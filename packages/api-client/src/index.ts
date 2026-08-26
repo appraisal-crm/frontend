@@ -3,6 +3,9 @@ export * from './status';
 
 import type {
   AddPhotoResponse,
+  ApartmentCalculationInput,
+  ApartmentCalculationResult,
+  ApartmentFormulaConfig,
   Appraisal,
   AppraisalRequest,
   Comparable,
@@ -77,6 +80,13 @@ export interface ApiClient {
     deleteComparable: (id: string, comparableId: string) => Promise<void>;
     uploadReport: (id: string, filename: string) => Promise<UploadReportResponse>;
     complete: (id: string) => Promise<Appraisal>;
+    calculateApartment: (id: string, input: ApartmentCalculationInput) => Promise<Appraisal>;
+  };
+  formulas: {
+    getApartmentConfig: () => Promise<ApartmentFormulaConfig>;
+    updateApartmentConfig: (config: ApartmentFormulaConfig) => Promise<ApartmentFormulaConfig>;
+    resetApartmentConfig: () => Promise<ApartmentFormulaConfig>;
+    calculateApartment: (input: ApartmentCalculationInput) => Promise<ApartmentCalculationResult>;
   };
 }
 
@@ -118,6 +128,13 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
         reviewApi('DELETE', `/appraisals/${id}/comparables/${comparableId}`),
       uploadReport: (id, filename) => reviewApi('POST', `/appraisals/${id}/report`, { filename }),
       complete: (id) => reviewApi('POST', `/appraisals/${id}/complete`),
+      calculateApartment: (id, input) => reviewApi('POST', `/appraisals/${id}/calculate-apartment`, input),
+    },
+    formulas: {
+      getApartmentConfig: () => reviewApi('GET', '/settings/apartment-formula'),
+      updateApartmentConfig: (cfg) => reviewApi('PUT', '/settings/apartment-formula', cfg),
+      resetApartmentConfig: () => reviewApi('POST', '/settings/apartment-formula/reset'),
+      calculateApartment: (input) => reviewApi('POST', '/calculate/apartment', input),
     },
   };
 }

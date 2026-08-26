@@ -15,7 +15,6 @@ export function AppraisalRow({ appraisal }: { appraisal: Appraisal }) {
 
   const done = appraisal.status === 'completed';
   const myId = user?.profile.sub;
-  const mine = myId != null && appraisal.appraiser_id === myId;
 
   return (
     <div className={styles.row}>
@@ -24,16 +23,6 @@ export function AppraisalRow({ appraisal }: { appraisal: Appraisal }) {
           <span className={styles.reqId}>{t('appraisals.reqNo', { id: appraisal.request_id.slice(0, 8) })}</span>
         </Link>
         <span className={styles.date}>{t('appraisals.createdOn', { date: formatDate(appraisal.created_at) })}</span>
-      </div>
-
-      <div className={styles.appraiser}>
-        {appraisal.appraiser_id ? (
-          <span className={styles.mono}>
-            {mine ? t('appraisals.me') : `${appraisal.appraiser_id.slice(0, 8)}…`}
-          </span>
-        ) : (
-          <span className={styles.unassigned}>{t('appraisals.unassigned')}</span>
-        )}
       </div>
 
       <div className={styles.value}>

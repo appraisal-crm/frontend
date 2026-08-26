@@ -72,6 +72,100 @@ export interface Comparable {
   created_at: string;
 }
 
+export type ApartmentCondition = 'excellent' | 'good' | 'satisfactory' | 'unsatisfactory';
+export type ApartmentFloor = 'first' | 'middle' | 'last';
+
+export interface DistrictPrice {
+  name: string;
+  price: number;
+}
+
+export interface RepairClass {
+  id: string;
+  name: string;
+  unit_cost: number;
+}
+
+export interface ScaleFormulaConfig {
+  a: number;
+  b: number;
+}
+
+export type FloorMatrix = Record<ApartmentFloor, Record<ApartmentFloor, number>>;
+
+export interface ApartmentFormulaConfig {
+  id: string;
+  scale_formula: ScaleFormulaConfig;
+  district_prices: DistrictPrice[];
+  condition_coefficients: Record<ApartmentCondition, number>;
+  repair_classes: RepairClass[];
+  floor_matrix: FloorMatrix;
+  location_formula_type: string;
+  repair_formula_type: string;
+  updated_at: string;
+  updated_by?: string;
+}
+
+export interface ApartmentObjectInput {
+  area: number;
+  district: string;
+  condition: ApartmentCondition;
+  repair_class_id: string;
+  floor: ApartmentFloor;
+}
+
+export interface ApartmentAnalogInput {
+  price_per_sqm: number;
+  bargaining_percent: number;
+  area: number;
+  district: string;
+  condition: ApartmentCondition;
+  repair_class_id: string;
+  floor: ApartmentFloor;
+}
+
+export interface ApartmentCalculationInput {
+  subject: ApartmentObjectInput;
+  analogs: ApartmentAnalogInput[];
+}
+
+export interface ApartmentAnalogResult {
+  index: number;
+  initial_price: number;
+  bargaining_percent: number;
+  area: number;
+  district: string;
+  condition: ApartmentCondition;
+  repair_class_id: string;
+  floor: ApartmentFloor;
+  price_after_bargaining: number;
+  location_coeff: number;
+  price_after_location: number;
+  area_coeff: number;
+  price_after_area: number;
+  repair_cost_delta: number;
+  repair_coeff: number;
+  price_after_repair: number;
+  floor_coeff: number;
+  price_after_floor: number;
+  bargaining_abs_adj: number;
+  location_abs_adj: number;
+  area_abs_adj: number;
+  repair_abs_adj: number;
+  floor_abs_adj: number;
+  total_abs_adjustment: number;
+  weight: number;
+}
+
+export interface ApartmentCalculationResult {
+  subject: ApartmentObjectInput;
+  analogs: ApartmentAnalogResult[];
+  sum_m: number;
+  weighted_price_per_sqm: number;
+  total_market_value: number;
+  calculated_at: string;
+}
+
 export interface Appraisal {
   id: string;
   request_id: string;
@@ -82,6 +176,7 @@ export interface Appraisal {
   market_value: string | null;
   report_s3_key: string | null;
   comparables?: Comparable[];
+  calculation_data?: ApartmentCalculationResult | null;
   completed_at: string | null;
   created_at: string;
   updated_at: string;
@@ -97,3 +192,4 @@ export interface UploadReportResponse {
   s3_key: string;
   upload_url: string;
 }
+
