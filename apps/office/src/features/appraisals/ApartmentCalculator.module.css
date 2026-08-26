@@ -28,27 +28,15 @@
   color: var(--ink);
 }
 
-/* Subject Grid: 5 equal columns */
+/* Subject Grid: fluid auto-fit columns */
 .gridSubject {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-3);
   align-items: flex-start;
 }
 
-@media (max-width: 1024px) {
-  .gridSubject {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .gridSubject {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Analogs Grid: Row 1 has 4 columns, Row 2 has 3 columns */
+/* Analogs Grid: fluid responsive layout */
 .gridAnalog {
   display: flex;
   flex-direction: column;
@@ -57,32 +45,16 @@
 
 .gridAnalogRow1 {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-3);
   align-items: flex-start;
 }
 
 .gridAnalogRow2 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-3);
   align-items: flex-start;
-}
-
-@media (max-width: 1024px) {
-  .gridAnalogRow1 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .gridAnalogRow2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .gridAnalogRow1,
-  .gridAnalogRow2 {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Uniform control sizing across all inputs and selects */

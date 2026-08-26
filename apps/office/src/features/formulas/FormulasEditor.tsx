@@ -266,35 +266,37 @@ export function FormulasEditor() {
           </div>
         </Card>
 
-        {/* 2. Condition coefficients (fixed constants) */}
+        {/* 2. Condition coefficients */}
         <Card>
           <CardHeader title={t('formulas.conditionTitle')} />
           <div className={styles.section}>
             <p className={styles.formulaDesc}>{t('formulas.conditionDesc')}</p>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>{t('formulas.conditionCol')}</th>
-                  <th style={{ textAlign: 'right' }}>{t('formulas.coeffCol')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {conditions.map(({ id, labelKey }) => (
-                  <tr key={id}>
-                    <td>{t(labelKey)}</td>
-                    <td align="right">
-                      <Input
-                        className={styles.numInput}
-                        type="number"
-                        step="0.01"
-                        disabled
-                        value={cfg.condition_coefficients[id] ?? 1.0}
-                      />
-                    </td>
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>{t('formulas.conditionCol')}</th>
+                    <th style={{ textAlign: 'right' }}>{t('formulas.coeffCol')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {conditions.map(({ id, labelKey }) => (
+                    <tr key={id}>
+                      <td>{t(labelKey)}</td>
+                      <td align="right">
+                        <Input
+                          className={styles.numInput}
+                          type="number"
+                          step="0.01"
+                          disabled
+                          value={cfg.condition_coefficients[id] ?? 1.0}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </Card>
       </div>
@@ -304,38 +306,40 @@ export function FormulasEditor() {
         <CardHeader title={t('formulas.floorTitle')} />
         <div className={styles.section}>
           <p className={styles.formulaDesc}>{t('formulas.floorDesc')}</p>
-          <table className={styles.matrixTable}>
-            <thead>
-              <tr>
-                <th className={styles.rowHeader}>{t('formulas.floorOORow')} \ {t('formulas.floorOACol')}</th>
-                {floors.map((f) => (
-                  <th key={f.id}>{t(f.labelKey)} (ОА)</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {floors.map((oo) => (
-                <tr key={oo.id}>
-                  <th className={styles.rowHeader}>
-                    <strong>{t(oo.labelKey)} (ОО)</strong>
-                  </th>
-                  {floors.map((oa) => (
-                    <td key={oa.id}>
-                      <Input
-                        className={styles.matrixInput}
-                        type="number"
-                        step="0.01"
-                        min="0.5"
-                        max="2.0"
-                        value={cfg.floor_matrix?.[oo.id]?.[oa.id] ?? 1.0}
-                        onChange={(e) => setFloorMatrixCoeff(oo.id, oa.id, e.target.value)}
-                      />
-                    </td>
+          <div className={styles.tableWrapper}>
+            <table className={styles.matrixTable}>
+              <thead>
+                <tr>
+                  <th className={styles.rowHeader}>{t('formulas.floorOORow')} \ {t('formulas.floorOACol')}</th>
+                  {floors.map((f) => (
+                    <th key={f.id}>{t(f.labelKey)} (ОА)</th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {floors.map((oo) => (
+                  <tr key={oo.id}>
+                    <th className={styles.rowHeader}>
+                      <strong>{t(oo.labelKey)} (ОО)</strong>
+                    </th>
+                    {floors.map((oa) => (
+                      <td key={oa.id}>
+                        <Input
+                          className={styles.matrixInput}
+                          type="number"
+                          step="0.01"
+                          min="0.5"
+                          max="2.0"
+                          value={cfg.floor_matrix?.[oo.id]?.[oa.id] ?? 1.0}
+                          onChange={(e) => setFloorMatrixCoeff(oo.id, oa.id, e.target.value)}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </Card>
 
@@ -345,54 +349,56 @@ export function FormulasEditor() {
           <CardHeader title={t('formulas.districtsTitle')} />
           <div className={styles.section}>
             <p className={styles.formulaDesc}>{t('formulas.districtsDesc')}</p>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th style={{ width: 28 }}></th>
-                  <th>{t('formulas.districtNameCol')}</th>
-                  <th style={{ textAlign: 'right' }}>{t('formulas.districtPriceCol')}</th>
-                  <th style={{ width: 40 }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {cfg.district_prices.map((d: DistrictPrice, idx: number) => (
-                  <tr
-                    key={idx}
-                    draggable
-                    onDragStart={() => handleDistrictDragStart(idx)}
-                    onDragOver={handleDistrictDragOver}
-                    onDrop={() => handleDistrictDrop(idx)}
-                    className={draggedDistrictIdx === idx ? styles.draggingRow : undefined}
-                  >
-                    <td align="center">
-                      <span className={styles.dragHandle} title="Перетащите для изменения порядка">
-                        <GripVertical size={16} />
-                      </span>
-                    </td>
-                    <td>{d.name}</td>
-                    <td align="right">
-                      <Input
-                        className={styles.numInput}
-                        type="number"
-                        step="1000"
-                        value={d.price}
-                        onChange={(e) => updateDistrictPrice(idx, e.target.value)}
-                      />
-                    </td>
-                    <td align="center">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t('common.delete')}
-                        onClick={() => deleteDistrict(idx)}
-                      >
-                        <Trash2 size={14} />
-                      </Button>
-                    </td>
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th style={{ width: 28 }}></th>
+                    <th>{t('formulas.districtNameCol')}</th>
+                    <th style={{ textAlign: 'right' }}>{t('formulas.districtPriceCol')}</th>
+                    <th style={{ width: 40 }}></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {cfg.district_prices.map((d: DistrictPrice, idx: number) => (
+                    <tr
+                      key={idx}
+                      draggable
+                      onDragStart={() => handleDistrictDragStart(idx)}
+                      onDragOver={handleDistrictDragOver}
+                      onDrop={() => handleDistrictDrop(idx)}
+                      className={draggedDistrictIdx === idx ? styles.draggingRow : undefined}
+                    >
+                      <td align="center">
+                        <span className={styles.dragHandle} title="Перетащите для изменения порядка">
+                          <GripVertical size={16} />
+                        </span>
+                      </td>
+                      <td>{d.name}</td>
+                      <td align="right">
+                        <Input
+                          className={styles.numInput}
+                          type="number"
+                          step="1000"
+                          value={d.price}
+                          onChange={(e) => updateDistrictPrice(idx, e.target.value)}
+                        />
+                      </td>
+                      <td align="center">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('common.delete')}
+                          onClick={() => deleteDistrict(idx)}
+                        >
+                          <Trash2 size={14} />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div className={styles.addDistrictRow}>
               <Input
@@ -419,54 +425,56 @@ export function FormulasEditor() {
           <CardHeader title={t('formulas.repairTitle')} />
           <div className={styles.section}>
             <p className={styles.formulaDesc}>{t('formulas.repairDesc')}</p>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th style={{ width: 28 }}></th>
-                  <th>{t('formulas.repairClassCol')}</th>
-                  <th style={{ textAlign: 'right' }}>{t('formulas.repairCostCol')}</th>
-                  <th style={{ width: 40 }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {cfg.repair_classes.map((rc: RepairClass, idx: number) => (
-                  <tr
-                    key={rc.id || idx}
-                    draggable
-                    onDragStart={() => handleRepairDragStart(idx)}
-                    onDragOver={handleRepairDragOver}
-                    onDrop={() => handleRepairDrop(idx)}
-                    className={draggedRepairIdx === idx ? styles.draggingRow : undefined}
-                  >
-                    <td align="center">
-                      <span className={styles.dragHandle} title="Перетащите для изменения порядка">
-                        <GripVertical size={16} />
-                      </span>
-                    </td>
-                    <td>{rc.name}</td>
-                    <td align="right">
-                      <Input
-                        className={styles.numInput}
-                        type="number"
-                        step="1"
-                        value={rc.unit_cost}
-                        onChange={(e) => updateClassCost(idx, e.target.value)}
-                      />
-                    </td>
-                    <td align="center">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t('common.delete')}
-                        onClick={() => deleteClass(idx)}
-                      >
-                        <Trash2 size={14} />
-                      </Button>
-                    </td>
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th style={{ width: 28 }}></th>
+                    <th>{t('formulas.repairClassCol')}</th>
+                    <th style={{ textAlign: 'right' }}>{t('formulas.repairCostCol')}</th>
+                    <th style={{ width: 40 }}></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {cfg.repair_classes.map((rc: RepairClass, idx: number) => (
+                    <tr
+                      key={rc.id || idx}
+                      draggable
+                      onDragStart={() => handleRepairDragStart(idx)}
+                      onDragOver={handleRepairDragOver}
+                      onDrop={() => handleRepairDrop(idx)}
+                      className={draggedRepairIdx === idx ? styles.draggingRow : undefined}
+                    >
+                      <td align="center">
+                        <span className={styles.dragHandle} title="Перетащите для изменения порядка">
+                          <GripVertical size={16} />
+                        </span>
+                      </td>
+                      <td>{rc.name}</td>
+                      <td align="right">
+                        <Input
+                          className={styles.numInput}
+                          type="number"
+                          step="1"
+                          value={rc.unit_cost}
+                          onChange={(e) => updateClassCost(idx, e.target.value)}
+                        />
+                      </td>
+                      <td align="center">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('common.delete')}
+                          onClick={() => deleteClass(idx)}
+                        >
+                          <Trash2 size={14} />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div className={styles.addClassRow}>
               <Input
