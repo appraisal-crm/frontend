@@ -62,7 +62,9 @@ const ru = {
     emptyTitle: 'Пока нет заявок',
     emptyBody: 'Подайте первую заявку — она появится здесь вместе со шкалой статуса.',
   },
-  card: { noAddress: 'Адрес не указан' },
+  card: {
+    downloadReport: 'Скачать отчёт',
+    reportUnavailable: 'Отчёт недоступен. Попробуйте позже.', noAddress: 'Адрес не указан' },
   layout: { footer: 'ООО «Авангард» · оценка недвижимости', userFallback: 'Клиент' },
 };
 
@@ -126,7 +128,9 @@ const en: typeof ru = {
     emptyTitle: 'No requests yet',
     emptyBody: 'Submit your first request — it will appear here with a status track.',
   },
-  card: { noAddress: 'No address' },
+  card: {
+    downloadReport: 'Download report',
+    reportUnavailable: 'The report is unavailable. Try again later.', noAddress: 'No address' },
   layout: { footer: 'Avangard LLC · property valuation', userFallback: 'Client' },
 };
 

@@ -83,19 +83,16 @@ export function useUploadReport(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (file: File) => {
-      const res = await api.appraisals.uploadReport(id, file.name);
-      // The bytes go straight to object storage via the presigned URL; with the
-      // S3 stub this PUT fails — the key is still stored, so surface both states.
-      let uploaded = false;
-      try {
-        const put = await fetch(res.upload_url, { method: 'PUT', body: file });
-        uploaded = put.ok;
-      } catch {
-        uploaded = false;
-      }
-      return { ...res, uploaded };
+      const slot = await api.appraisals.uploadReport(id, file.name);
+      const put = await fetch(slot.upload_url, {
+        method: 'PUT',
+        headers: { 'If-None-Match': '*' },
+        body: file,
+      });
+      if (!put.ok) throw new Error(`Upload failed with HTTP ${put.status}`);
+      return api.appraisals.confirmReport(id, slot.s3_key);
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: appraisalKey(id) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: appraisalKey(id) }),
   });
 }
 

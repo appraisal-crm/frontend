@@ -4,7 +4,7 @@ import { initReactI18next } from 'react-i18next';
 
 const ru = {
   brand: { name: 'АВАНГАРД', sub: 'рабочее место' },
-  common: { signIn: 'Войти', signOut: 'Выйти', loading: 'Загрузка', ok: 'ОК', cancel: 'Отмена', add: 'Добавить', delete: 'Удалить' },
+  common: {
   theme: { light: 'Светлая тема', dark: 'Тёмная тема' },
   lang: { switch: 'English' },
   nav: { requests: 'Заявки', inspections: 'Осмотры', appraisals: 'Оценки', formulas: 'Формулы' },
@@ -13,6 +13,7 @@ const ru = {
     good: 'Хорошее',
     satisfactory: 'Удовлетворительное',
     unsatisfactory: 'Неудовлетворительное',
+    download: 'Скачать', signIn: 'Войти', signOut: 'Выйти', loading: 'Загрузка', ok: 'ОК', cancel: 'Отмена', add: 'Добавить', delete: 'Удалить' },
   },
   floor: {
     first: 'Первый',
@@ -179,6 +180,8 @@ const ru = {
     photoUploaded: 'загружено',
     photoStub: 'зарегистрировано, файл не загружен',
     photosNote: 'Хранилище фото ещё не подключено: файлы регистрируются, но не сохраняются. Список появится после подключения.',
+    photoUploadError: 'Не удалось загрузить фото.',
+    photoDownloadError: 'Фото недоступно.',
   },
   appraisals: {
     eyebrow: 'Оценщик',
@@ -216,18 +219,19 @@ const ru = {
     compValue: 'Значение',
     addParam: 'Поле',
     report: 'Отчёт',
-    reportNote: 'Хранилище отчётов ещё не подключено: файл регистрируется, но не сохраняется. Скачивание появится после подключения.',
+    reportNote: 'Для завершения оценки сохраните стоимость и загрузите отчёт.',
     reportUpload: 'Загрузить отчёт',
     reportReplace: 'Заменить отчёт',
     reportUploaded: 'загружен',
     reportStub: 'зарегистрирован, файл не загружен',
     appraisalLink: 'Оценка',
+    reportUploadError: 'Не удалось загрузить отчёт.',
   },
 };
 
 const en: typeof ru = {
   brand: { name: 'AVANGARD', sub: 'staff workspace' },
-  common: { signIn: 'Sign in', signOut: 'Sign out', loading: 'Loading', ok: 'OK', cancel: 'Cancel', add: 'Add', delete: 'Delete' },
+  common: {
   theme: { light: 'Light theme', dark: 'Dark theme' },
   lang: { switch: 'Русский' },
   nav: { requests: 'Requests', inspections: 'Inspections', appraisals: 'Appraisals', formulas: 'Formulas' },
@@ -236,6 +240,7 @@ const en: typeof ru = {
     good: 'Good',
     satisfactory: 'Satisfactory',
     unsatisfactory: 'Unsatisfactory',
+    download: 'Download', signIn: 'Sign in', signOut: 'Sign out', loading: 'Loading', ok: 'OK', cancel: 'Cancel', add: 'Add', delete: 'Delete' },
   },
   floor: {
     first: 'First',
@@ -402,6 +407,8 @@ const en: typeof ru = {
     photoUploaded: 'uploaded',
     photoStub: 'registered, file not stored',
     photosNote: 'Photo storage is not wired up yet: files are registered but not stored. The list will appear once storage is connected.',
+    photoUploadError: 'Could not upload the photo.',
+    photoDownloadError: 'The photo is unavailable.',
   },
   appraisals: {
     eyebrow: 'Appraiser',
@@ -439,12 +446,13 @@ const en: typeof ru = {
     compValue: 'Value',
     addParam: 'Field',
     report: 'Report',
-    reportNote: 'Report storage is not wired up yet: the file is registered but not stored. Download will appear once storage is connected.',
+    reportNote: 'Save the market value and upload the report to complete the appraisal.',
     reportUpload: 'Upload report',
     reportReplace: 'Replace report',
     reportUploaded: 'uploaded',
     reportStub: 'registered, file not stored',
     appraisalLink: 'Appraisal',
+    reportUploadError: 'Could not upload the report.',
   },
 };
 

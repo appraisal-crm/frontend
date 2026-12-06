@@ -1,4 +1,6 @@
-import { ApiError, type Inspection, type Photo } from '@appraisal/api-client';
+import { useMutation } from '@tanstack/react-query';
+import { useApi } from '../../lib/useApi';
+import { ApiError, type Inspection } from '@appraisal/api-client';
 import { useAuth } from '@appraisal/auth';
 import { Badge, Button, Callout, Card, CardHeader, Field, Input, Textarea } from '@appraisal/ui';
 import { Camera, Check, Plus, X } from 'lucide-react';
@@ -36,11 +38,6 @@ function toPropertyData(rows: PropRow[]): Record<string, unknown> {
   return out;
 }
 
-interface SessionPhoto {
-  photo: Photo;
-  uploaded: boolean;
-}
-
 export function InspectionDetail({ inspection }: { inspection: Inspection }) {
   const { t } = useTranslation();
   const { hasRole } = useAuth();
@@ -52,14 +49,12 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
   const [notes, setNotes] = useState(inspection.notes ?? '');
   const [rows, setRows] = useState<PropRow[]>(() => toRows(inspection.property_data));
   const [saved, setSaved] = useState(false);
-  const [sessionPhotos, setSessionPhotos] = useState<SessionPhoto[]>([]);
-  const sessionPhotoIds = new Set(sessionPhotos.map(({ photo }) => photo.id));
-  const photos = [
-    ...(inspection.photos ?? [])
-      .filter((photo) => !sessionPhotoIds.has(photo.id))
-      .map((photo) => ({ photo, uploaded: null })),
-    ...sessionPhotos,
-  ];
+  const api = useApi();
+  const photoDownload = useMutation({
+    mutationFn: (photoId: string) => api.inspections.downloadPhoto(inspection.id, photoId),
+    onSuccess: ({ url }) => window.location.assign(url),
+  });
+  const photos = inspection.photos ?? [];
   const fileRef = useRef<HTMLInputElement>(null);
 
   const done = inspection.status === 'completed';
@@ -82,9 +77,7 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    addPhoto.mutate(file, {
-      onSuccess: (res) => setSessionPhotos((ps) => [...ps, { photo: res.photo, uploaded: res.uploaded }]),
-    });
+    addPhoto.mutate(file);
   }
 
   const saveError =
@@ -192,18 +185,18 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
       <Card>
         <CardHeader title={t('inspections.photos')} />
         <div className={styles.form}>
-          <Callout tone="info">{t('inspections.photosNote')}</Callout>
+          {addPhoto.isError && <Callout tone="danger">{t('inspections.photoUploadError')}</Callout>}
+          {photoDownload.isError && <Callout tone="danger">{t('inspections.photoDownloadError')}</Callout>}
           {photos.length > 0 && (
             <ul className={styles.photoList}>
-              {photos.map(({ photo, uploaded }) => (
+              {photos.map((photo) => (
                 <li key={photo.id}>
                   <Camera size={14} />
                   <code className={styles.mono}>{photo.s3_key.split('/').pop()}</code>
-                  {uploaded !== null && (
-                    <span className={uploaded ? styles.photoOk : styles.photoStub}>
-                      {uploaded ? t('inspections.photoUploaded') : t('inspections.photoStub')}
-                    </span>
-                  )}
+                  <Button size="sm" variant="secondary" loading={photoDownload.isPending && photoDownload.variables === photo.id}
+                    onClick={() => photoDownload.mutate(photo.id)}>
+                    {t('common.download')}
+                  </Button>
                 </li>
               ))}
             </ul>
