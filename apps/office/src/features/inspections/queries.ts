@@ -30,6 +30,17 @@ export function useInspection(id: string) {
   });
 }
 
+export function useInspectionContact(id: string, inspectorId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['office', 'inspection-contact', id, inspectorId],
+    queryFn: () => api.inspections.getContact(id),
+    enabled: Boolean(inspectorId),
+    gcTime: 0,
+    retry: false,
+  });
+}
+
 export function useUpdateInspection(id: string) {
   const api = useApi();
   const qc = useQueryClient();

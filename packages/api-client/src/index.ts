@@ -11,6 +11,7 @@ import type {
   Comparable,
   CreateRequestInput,
   Inspection,
+  InspectionContact,
   Inspector,
   RequestStatus,
   UpdateAppraisalInput,
@@ -80,6 +81,7 @@ export interface ApiClient {
   inspections: {
     list: (options?: PageOptions) => Promise<ListResponse<Inspection>>;
     get: (id: string) => Promise<Inspection>;
+    getContact: (id: string) => Promise<InspectionContact>;
     update: (id: string, input: UpdateInspectionInput) => Promise<Inspection>;
     addPhoto: (id: string, filename: string) => Promise<AddPhotoResponse>;
     confirmPhoto: (id: string, key: string) => Promise<Photo>;
@@ -131,6 +133,7 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
     inspections: {
       list: (options) => inspApi('GET', listPath('/inspections', options)),
       get: (id) => inspApi('GET', `/inspections/${id}`),
+      getContact: (id) => reqApi('GET', `/inspections/${id}/contact`),
       update: (id, input) => inspApi('PATCH', `/inspections/${id}`, input),
       addPhoto: (id, filename) => inspApi('POST', `/inspections/${id}/photos`, { filename }),
       confirmPhoto: (id, key) => inspApi('POST', `/inspections/${id}/photos/confirm`, { s3_key: key }),
