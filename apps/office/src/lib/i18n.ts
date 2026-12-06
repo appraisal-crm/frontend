@@ -129,6 +129,7 @@ const ru = {
   },
   forbidden: { title: 'Нет доступа', body: 'У вашей учётной записи нет роли для этого раздела. Обратитесь к администратору.' },
   requests: {
+    statusError: 'Не удалось изменить статус заявки.',
     eyebrow: 'Оценщик',
     title: 'Заявки',
     empty: 'Заявок нет',
@@ -352,6 +353,7 @@ const en: typeof ru = {
   },
   forbidden: { title: 'No access', body: 'Your account has no role for this section. Contact an administrator.' },
   requests: {
+    statusError: 'Could not change the request status.',
     eyebrow: 'Appraiser',
     title: 'Requests',
     empty: 'No requests',
