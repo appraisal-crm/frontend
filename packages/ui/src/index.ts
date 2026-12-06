@@ -10,3 +10,4 @@ export { StageRail, type Stage } from './components/StageRail';
 export { useTheme, type Theme } from './useTheme';
 export { BrandIdentity } from './components/BrandIdentity';
 export { SignInLayout } from './components/SignInLayout';
+export { LanguageMenu } from './components/LanguageMenu';

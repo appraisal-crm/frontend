@@ -6,7 +6,7 @@ const ru = {
   brand: { name: 'АВАНГАРД', tabTitle: 'Заявки' },
   common: { signIn: 'Войти', signOut: 'Выйти', loading: 'Загрузка', skip: 'К содержимому', retry: 'Повторить' },
   theme: { light: 'Светлая тема', dark: 'Тёмная тема' },
-  lang: { switch: 'English' },
+  lang: { select: 'Выбрать язык' },
   status: {
     new: 'Новая',
     in_progress: 'В работе',
@@ -76,7 +76,7 @@ const en: typeof ru = {
   brand: { name: 'AVANGARD', tabTitle: 'Requests' },
   common: { signIn: 'Sign in', signOut: 'Sign out', loading: 'Loading', skip: 'Skip to content', retry: 'Retry' },
   theme: { light: 'Light theme', dark: 'Dark theme' },
-  lang: { switch: 'Русский' },
+  lang: { select: 'Choose a language' },
   status: {
     new: 'New',
     in_progress: 'In progress',

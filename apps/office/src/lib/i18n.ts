@@ -16,7 +16,7 @@ const ru = {
     nextPage: 'Далее',
     currentPage: 'Страница {{page}}', signIn: 'Войти', signOut: 'Выйти', loading: 'Загрузка', ok: 'ОК', cancel: 'Отмена', add: 'Добавить', delete: 'Удалить' },
   theme: { light: 'Светлая тема', dark: 'Тёмная тема' },
-  lang: { switch: 'English' },
+  lang: { select: 'Выбрать язык' },
   nav: { requests: 'Заявки', inspections: 'Осмотры', appraisals: 'Оценки', formulas: 'Формулы' },
   condition: {
     excellent: 'Отличное',
@@ -272,7 +272,7 @@ const en: typeof ru = {
     nextPage: 'Next',
     currentPage: 'Page {{page}}', signIn: 'Sign in', signOut: 'Sign out', loading: 'Loading', ok: 'OK', cancel: 'Cancel', add: 'Add', delete: 'Delete' },
   theme: { light: 'Light theme', dark: 'Dark theme' },
-  lang: { switch: 'Русский' },
+  lang: { select: 'Choose a language' },
   nav: { requests: 'Requests', inspections: 'Inspections', appraisals: 'Appraisals', formulas: 'Formulas' },
   condition: {
     excellent: 'Excellent',

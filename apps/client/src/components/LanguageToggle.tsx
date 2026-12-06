@@ -1,18 +1,17 @@
+import { LanguageMenu } from '@appraisal/ui';
+import { Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import styles from './LanguageToggle.module.css';
 
 export function LanguageToggle() {
   const { i18n, t } = useTranslation();
-  const isEn = i18n.language.startsWith('en');
+  const language = i18n.resolvedLanguage ?? i18n.language;
+
   return (
-    <button
-      type="button"
-      className={styles.toggle}
-      onClick={() => void i18n.changeLanguage(isEn ? 'ru' : 'en')}
-      aria-label={t('lang.switch')}
-      title={t('lang.switch')}
-    >
-      {isEn ? 'EN' : 'RU'}
-    </button>
+    <LanguageMenu
+      label={t('lang.select')}
+      value={language.startsWith('en') ? 'en' : 'ru'}
+      icon={<Globe size={17} aria-hidden="true" />}
+      onChange={(next) => void i18n.changeLanguage(next)}
+    />
   );
 }
