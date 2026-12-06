@@ -5,14 +5,11 @@ import { useApi } from '../../lib/useApi';
 const APPRAISALS_KEY = ['office', 'appraisals'] as const;
 const appraisalKey = (id: string) => ['office', 'appraisal', id] as const;
 
-export function useAppraisals() {
+export function useAppraisals(page: number, limit: number) {
   const api = useApi();
   return useQuery({
-    queryKey: APPRAISALS_KEY,
-    queryFn: async (): Promise<Appraisal[]> => {
-      const res = await api.appraisals.list();
-      return Array.isArray(res) ? res : res.data;
-    },
+    queryKey: [...APPRAISALS_KEY, page, limit],
+    queryFn: () => api.appraisals.list({ page, limit }),
   });
 }
 

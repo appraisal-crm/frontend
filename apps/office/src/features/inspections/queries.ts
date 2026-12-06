@@ -1,18 +1,15 @@
-import type { Inspection, UpdateInspectionInput } from '@appraisal/api-client';
+import type { UpdateInspectionInput } from '@appraisal/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../../lib/useApi';
 
 const INSPECTIONS_KEY = ['office', 'inspections'] as const;
 const inspectionKey = (id: string) => ['office', 'inspection', id] as const;
 
-export function useInspections() {
+export function useInspections(page: number, limit: number) {
   const api = useApi();
   return useQuery({
-    queryKey: INSPECTIONS_KEY,
-    queryFn: async (): Promise<Inspection[]> => {
-      const res = await api.inspections.list();
-      return Array.isArray(res) ? res : res.data;
-    },
+    queryKey: [...INSPECTIONS_KEY, page, limit],
+    queryFn: () => api.inspections.list({ page, limit }),
   });
 }
 
