@@ -52,7 +52,14 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
   const [notes, setNotes] = useState(inspection.notes ?? '');
   const [rows, setRows] = useState<PropRow[]>(() => toRows(inspection.property_data));
   const [saved, setSaved] = useState(false);
-  const [photos, setPhotos] = useState<SessionPhoto[]>([]);
+  const [sessionPhotos, setSessionPhotos] = useState<SessionPhoto[]>([]);
+  const sessionPhotoIds = new Set(sessionPhotos.map(({ photo }) => photo.id));
+  const photos = [
+    ...(inspection.photos ?? [])
+      .filter((photo) => !sessionPhotoIds.has(photo.id))
+      .map((photo) => ({ photo, uploaded: null })),
+    ...sessionPhotos,
+  ];
   const fileRef = useRef<HTMLInputElement>(null);
 
   const done = inspection.status === 'completed';
@@ -76,7 +83,7 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
     e.target.value = '';
     if (!file) return;
     addPhoto.mutate(file, {
-      onSuccess: (res) => setPhotos((ps) => [...ps, { photo: res.photo, uploaded: res.uploaded }]),
+      onSuccess: (res) => setSessionPhotos((ps) => [...ps, { photo: res.photo, uploaded: res.uploaded }]),
     });
   }
 
@@ -182,41 +189,41 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
         </div>
       </Card>
 
-      {isInspector && (
-        <Card>
-          <CardHeader title={t('inspections.photos')} />
-          <div className={styles.form}>
-            <Callout tone="info">{t('inspections.photosNote')}</Callout>
-            {photos.length > 0 && (
-              <ul className={styles.photoList}>
-                {photos.map(({ photo, uploaded }) => (
-                  <li key={photo.id}>
-                    <Camera size={14} />
-                    <code className={styles.mono}>{photo.object_key.split('/').pop()}</code>
+      <Card>
+        <CardHeader title={t('inspections.photos')} />
+        <div className={styles.form}>
+          <Callout tone="info">{t('inspections.photosNote')}</Callout>
+          {photos.length > 0 && (
+            <ul className={styles.photoList}>
+              {photos.map(({ photo, uploaded }) => (
+                <li key={photo.id}>
+                  <Camera size={14} />
+                  <code className={styles.mono}>{photo.s3_key.split('/').pop()}</code>
+                  {uploaded !== null && (
                     <span className={uploaded ? styles.photoOk : styles.photoStub}>
                       {uploaded ? t('inspections.photoUploaded') : t('inspections.photoStub')}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {!done && (
-              <div>
-                <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFilePicked} />
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  loading={addPhoto.isPending}
-                  onClick={() => fileRef.current?.click()}
-                >
-                  <Camera size={14} />
-                  {t('inspections.addPhoto')}
-                </Button>
-              </div>
-            )}
-          </div>
-        </Card>
-      )}
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {isInspector && !done && (
+            <div>
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFilePicked} />
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={addPhoto.isPending}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Camera size={14} />
+                {t('inspections.addPhoto')}
+              </Button>
+            </div>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }
