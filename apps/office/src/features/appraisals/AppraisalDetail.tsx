@@ -21,6 +21,7 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
 
   const [notes, setNotes] = useState(appraisal.notes ?? '');
   const [marketValue, setMarketValue] = useState(appraisal.market_value ?? '');
+  const [invalidMarketValue, setInvalidMarketValue] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -35,8 +36,12 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
 
   function save() {
     setSaved(false);
+    const value = marketValue.replace(/\s/g, '').replace(',', '.');
+    const invalid = value !== '' && !/^[-+]?\d+(?:\.\d+)?$/.test(value);
+    setInvalidMarketValue(invalid);
+    if (invalid) return;
     update.mutate(
-      { notes, ...(marketValue.trim() ? { market_value: marketValue.trim() } : {}) },
+      { notes, ...(value ? { market_value: value } : {}) },
       { onSuccess: () => setSaved(true) },
     );
   }
@@ -101,15 +106,24 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
             />
           </Field>
 
-          <Field label={t('appraisals.marketValue')} htmlFor="appr-value">
+          <Field
+            label={t('appraisals.marketValue')}
+            htmlFor="appr-value"
+            error={invalidMarketValue ? t('appraisals.marketValueInvalid') : undefined}
+          >
             <Input
               id="appr-value"
               className={styles.valueInput}
-              value={marketValue ? formatMoney(marketValue) : ''}
+              value={done && marketValue ? formatMoney(marketValue) : marketValue}
+              aria-invalid={invalidMarketValue || undefined}
               disabled={done}
               inputMode="decimal"
               placeholder={t('appraisals.marketValuePlaceholder')}
-              onChange={(e) => setMarketValue(e.target.value)}
+              onChange={(e) => {
+                setMarketValue(e.target.value);
+                setInvalidMarketValue(false);
+                setSaved(false);
+              }}
             />
           </Field>
 
