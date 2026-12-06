@@ -11,6 +11,7 @@ import type {
   Comparable,
   CreateRequestInput,
   Inspection,
+  Inspector,
   RequestStatus,
   UpdateAppraisalInput,
   UpdateInspectionInput,
@@ -64,6 +65,7 @@ export interface ApiClient {
     update: (id: string, fields: Partial<Pick<AppraisalRequest, 'object_type' | 'address'>>) => Promise<AppraisalRequest>;
   };
   inspections: {
+    listInspectors: () => Promise<Inspector[]>;
     list: () => Promise<Inspection[] | { data: Inspection[] }>;
     get: (id: string) => Promise<Inspection>;
     update: (id: string, input: UpdateInspectionInput) => Promise<Inspection>;
@@ -109,6 +111,7 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       update: (id, fields) => reqApi('PATCH', `/requests/${id}`, fields),
     },
     inspections: {
+      listInspectors: () => inspApi('GET', '/inspectors'),
       list: () => inspApi('GET', '/inspections'),
       get: (id) => inspApi('GET', `/inspections/${id}`),
       update: (id, input) => inspApi('PATCH', `/inspections/${id}`, input),

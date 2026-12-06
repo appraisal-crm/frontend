@@ -6,7 +6,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../lib/format';
 import { getInspectorName } from '../../lib/inspectors';
-import { useAddPhoto, useCompleteInspection, useUpdateInspection } from './queries';
+import { useAddPhoto, useCompleteInspection, useInspectors, useUpdateInspection } from './queries';
 import styles from './InspectionDetail.module.css';
 
 interface PropRow {
@@ -57,6 +57,7 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
 
   const done = inspection.status === 'completed';
   const isInspector = hasRole('inspector');
+  const { data: inspectors } = useInspectors(hasRole('appraiser') || hasRole('admin'));
   const canEdit = !done;
 
   function setRow(i: number, patch: Partial<PropRow>) {
@@ -95,7 +96,7 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
         <span>
           {t('inspections.colInspector')}:{' '}
           {inspection.inspector_id ? (
-            <code className={styles.mono}>{getInspectorName(inspection.inspector_id)}</code>
+            <code className={styles.mono}>{getInspectorName(inspection.inspector_id, inspectors)}</code>
           ) : (
             t('inspections.unassigned')
           )}
