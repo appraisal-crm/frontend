@@ -41,6 +41,11 @@ export function nextRequestStatus(status: RequestStatus): RequestStatus | null {
   return i >= 0 && i < requestStatusOrder.length - 1 ? requestStatusOrder[i + 1]! : null;
 }
 
+export function nextManualRequestStatus(status: RequestStatus): RequestStatus | null {
+  const next = nextRequestStatus(status);
+  return next === 'inspection_completed' || next === 'report_sent' ? null : next;
+}
+
 export const objectTypeLabels: Record<ObjectType, string> = {
   apartment: 'Квартира',
   house: 'Дом',

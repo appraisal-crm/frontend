@@ -9,3 +9,5 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+queryClient.setQueryDefaults(['office', 'requests'], { refetchInterval: 10_000 });
