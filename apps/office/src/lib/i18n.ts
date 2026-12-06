@@ -146,6 +146,9 @@ const ru = {
     noAddress: 'Адрес не указан',
   },
   inspections: {
+    reassign: 'Переназначить',
+    directoryError: 'Не удалось загрузить список осмотрщиков.',
+    assignError: 'Не удалось назначить осмотрщика.',
     eyebrowInspector: 'Инспектор',
     eyebrow: 'Осмотры',
     title: 'Осмотры',
@@ -374,6 +377,9 @@ const en: typeof ru = {
     noAddress: 'No address',
   },
   inspections: {
+    reassign: 'Reassign',
+    directoryError: 'Could not load inspectors.',
+    assignError: 'Could not assign the inspector.',
     eyebrowInspector: 'Inspector',
     eyebrow: 'Inspections',
     title: 'Inspections',

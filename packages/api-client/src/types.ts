@@ -31,6 +31,12 @@ export interface CreateRequestInput {
   address?: string;
 }
 
+export interface Inspector {
+  id: string;
+  name: string;
+  username: string;
+}
+
 export type InspectionStatus = 'scheduled' | 'completed';
 
 export interface Photo {

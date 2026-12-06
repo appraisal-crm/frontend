@@ -13,6 +13,15 @@ export function useInspections(page: number, limit: number) {
   });
 }
 
+export function useInspectors(enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['office', 'inspectors'],
+    queryFn: () => api.inspections.listInspectors(),
+    enabled,
+  });
+}
+
 export function useInspection(id: string) {
   const api = useApi();
   return useQuery({

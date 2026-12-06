@@ -11,6 +11,7 @@ import type {
   Comparable,
   CreateRequestInput,
   Inspection,
+  Inspector,
   RequestStatus,
   UpdateAppraisalInput,
   UpdateInspectionInput,
@@ -81,6 +82,7 @@ export interface ApiClient {
     update: (id: string, input: UpdateInspectionInput) => Promise<Inspection>;
     addPhoto: (id: string, filename: string) => Promise<AddPhotoResponse>;
     complete: (id: string) => Promise<Inspection>;
+    listInspectors: () => Promise<Inspector[]>;
   };
   appraisals: {
     list: (options?: PageOptions) => Promise<ListResponse<Appraisal>>;
@@ -127,6 +129,7 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       update: (id, input) => inspApi('PATCH', `/inspections/${id}`, input),
       addPhoto: (id, filename) => inspApi('POST', `/inspections/${id}/photos`, { filename }),
       complete: (id) => inspApi('POST', `/inspections/${id}/complete`),
+      listInspectors: () => inspApi('GET', '/inspectors'),
     },
     appraisals: {
       list: (options) => reviewApi('GET', listPath('/appraisals', options)),

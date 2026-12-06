@@ -1,12 +1,12 @@
 import type { Inspection } from '@appraisal/api-client';
-import { Badge, Button, Input, Select } from '@appraisal/ui';
+import { Badge, Button, Callout, Select } from '@appraisal/ui';
 import { Check, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { formatDate } from '../../lib/format';
-import { getInspectorName, KNOWN_INSPECTORS } from '../../lib/inspectors';
-import { useAssignInspector, useCompleteInspection } from './queries';
+import { getInspectorName } from '../../lib/inspectors';
+import { useAssignInspector, useCompleteInspection, useInspectors } from './queries';
 import styles from './InspectionsTable.module.css';
 
 export function InspectionRow({
@@ -22,17 +22,16 @@ export function InspectionRow({
   const complete = useCompleteInspection();
   const assign = useAssignInspector();
   const [assigning, setAssigning] = useState(false);
-  const [selectedInspector, setSelectedInspector] = useState(KNOWN_INSPECTORS[0]?.id ?? '');
-  const [customInspectorId, setCustomInspectorId] = useState('');
+  const [selectedInspector, setSelectedInspector] = useState('');
+  const inspectors = useInspectors(canAssign);
 
   const done = inspection.status === 'completed';
 
   function submitAssign(e: FormEvent) {
     e.preventDefault();
-    const finalId = selectedInspector === 'custom' ? customInspectorId.trim() : selectedInspector.trim();
-    if (!finalId) return;
+    if (!inspectors.data?.some(({ id }) => id === selectedInspector)) return;
     assign.mutate(
-      { id: inspection.id, inspectorId: finalId },
+      { id: inspection.id, inspectorId: selectedInspector },
       { onSuccess: () => setAssigning(false) },
     );
   }
@@ -48,7 +47,7 @@ export function InspectionRow({
 
       <div className={styles.assignee}>
         {inspection.inspector_id ? (
-          <span className={styles.mono}>{getInspectorName(inspection.inspector_id)}</span>
+          <span className={styles.mono}>{getInspectorName(inspection.inspector_id, inspectors.data)}</span>
         ) : (
           <span className={styles.unassigned}>{t('inspections.unassigned')}</span>
         )}
@@ -65,45 +64,38 @@ export function InspectionRow({
             {t('inspections.complete')}
           </Button>
         )}
-        {canAssign && !inspection.inspector_id && !done && !assigning && (
-          <Button size="sm" variant="secondary" onClick={() => setAssigning(true)}>
+        {canAssign && !done && !assigning && (
+          <Button size="sm" variant="secondary" onClick={() => {
+            setSelectedInspector(inspection.inspector_id ?? '');
+            setAssigning(true);
+          }}>
             <UserPlus size={14} strokeWidth={2} />
-            {t('inspections.assign')}
+            {t(inspection.inspector_id ? 'inspections.reassign' : 'inspections.assign')}
           </Button>
         )}
         {canAssign && assigning && (
           <form className={styles.assignForm} onSubmit={submitAssign}>
+            {inspectors.isError && <Callout tone="danger">{t('inspections.directoryError')}</Callout>}
+            {assign.isError && <Callout tone="danger">{t('inspections.assignError')}</Callout>}
             <Select
               autoFocus
+              aria-label={t('inspections.selectInspector')}
               value={selectedInspector}
-              onChange={(e) => {
-                setSelectedInspector(e.target.value);
-                if (e.target.value !== 'custom') {
-                  setCustomInspectorId('');
-                }
-              }}
+              onChange={(e) => setSelectedInspector(e.target.value)}
+              disabled={inspectors.isPending || inspectors.isError}
             >
               <option value="">{t('inspections.selectInspector')}</option>
-              {KNOWN_INSPECTORS.map((insp) => (
-                <option key={insp.id} value={insp.id}>
-                  {insp.name} (@{insp.username})
+              {inspectors.data?.map((inspector) => (
+                <option key={inspector.id} value={inspector.id}>
+                  {inspector.name || inspector.username} (@{inspector.username})
                 </option>
               ))}
-              <option value="custom">{t('inspections.customInspector')}</option>
             </Select>
-            {selectedInspector === 'custom' && (
-              <Input
-                value={customInspectorId}
-                onChange={(e) => setCustomInspectorId(e.target.value)}
-                placeholder={t('inspections.assignPlaceholder')}
-                aria-label={t('inspections.assignPlaceholder')}
-              />
-            )}
             <Button
               size="sm"
               type="submit"
               loading={assign.isPending}
-              disabled={!selectedInspector || (selectedInspector === 'custom' && !customInspectorId.trim())}
+              disabled={!inspectors.data?.some(({ id }) => id === selectedInspector)}
             >
               {t('common.ok')}
             </Button>
