@@ -92,33 +92,37 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
         : undefined;
 
   return (
-    <div className={styles.detail}>
-      <div className={styles.meta}>
-        <Badge tone={done ? 'go' : 'warn'}>{t(`inspStatus.${inspection.status}`)}</Badge>
-        <span>{t('inspections.assignedOn', { date: formatDate(inspection.created_at) })}</span>
-        <span>
-          {t('inspections.colInspector')}:{' '}
-          {inspection.inspector_id ? (
-            <code className={styles.mono}>{getInspectorName(inspection.inspector_id, inspectors)}</code>
-          ) : (
-            t('inspections.unassigned')
+    <div className={styles.detail} data-contact={assignedToMe || undefined}>
+      <div className={styles.overview}>
+        <div className={styles.meta}>
+          <Badge>{t(`inspStatus.${inspection.status}`)}</Badge>
+          <span>{t('inspections.assignedOn', { date: formatDate(inspection.created_at) })}</span>
+          <span>
+            {t('inspections.colInspector')}:{' '}
+            {inspection.inspector_id ? (
+              <code className={styles.mono}>{getInspectorName(inspection.inspector_id, inspectors)}</code>
+            ) : (
+              t('inspections.unassigned')
+            )}
+          </span>
+          {isInspector && !done && (
+            <Button
+              size="sm"
+              loading={complete.isPending}
+              onClick={() => complete.mutate(inspection.id)}
+              className={styles.completeBtn}
+            >
+              <Check size={14} strokeWidth={2.5} />
+              {t('inspections.complete')}
+            </Button>
           )}
-        </span>
-        {isInspector && !done && (
-          <Button
-            size="sm"
-            loading={complete.isPending}
-            onClick={() => complete.mutate(inspection.id)}
-            className={styles.completeBtn}
-          >
-            <Check size={14} strokeWidth={2.5} />
-            {t('inspections.complete')}
-          </Button>
-        )}
+        </div>
+
+        {complete.isError && <Callout tone="danger">{t('inspections.completeError')}</Callout>}
       </div>
 
       {assignedToMe && (
-        <Card>
+        <Card className={styles.contactCard}>
           <CardHeader title={t('inspections.contactTitle')} />
           {contact.isError ? (
             <Callout tone="danger">{t('inspections.contactError')}</Callout>
@@ -130,12 +134,12 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
               <dd><a href={`tel:${contact.data.phone_number}`}>{contact.data.phone_number}</a></dd>
             </dl>
           ) : (
-            <Spinner />
+            <Spinner label={t('common.loading')} />
           )}
         </Card>
       )}
 
-      <Card>
+      <Card className={styles.data}>
         <CardHeader title={t('inspections.dataTitle')} />
         <div className={styles.form}>
           <Field label={t('inspections.notes')} htmlFor="insp-notes">
@@ -172,7 +176,7 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={t('common.cancel')}
+                    aria-label={t('common.delete')}
                     onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}
                   >
                     <X size={14} />
@@ -197,18 +201,19 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
               <Button loading={update.isPending} onClick={save}>
                 {t('inspections.save')}
               </Button>
-              {saved && !update.isPending && <span className={styles.savedNote}>{t('inspections.saveOk')}</span>}
+              {saved && !update.isPending && <span className={styles.savedNote} role="status">{t('inspections.saveOk')}</span>}
             </div>
           )}
           {saveError && <Callout tone="danger">{saveError}</Callout>}
         </div>
       </Card>
 
-      <Card>
+      <Card className={styles.photos}>
         <CardHeader title={t('inspections.photos')} />
         <div className={styles.form}>
           {addPhoto.isError && <Callout tone="danger">{t('inspections.photoUploadError')}</Callout>}
           {photoDownload.isError && <Callout tone="danger">{t('inspections.photoDownloadError')}</Callout>}
+          {photos.length === 0 && <p className={styles.propEmpty}>{t('inspections.noPhotos')}</p>}
           {photos.length > 0 && (
             <ul className={styles.photoList}>
               {photos.map((photo) => (

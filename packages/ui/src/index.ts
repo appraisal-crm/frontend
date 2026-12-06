@@ -1,7 +1,7 @@
 export { Button, type ButtonProps } from './components/Button';
 export { Field, Input, Textarea, Select } from './components/Field';
 export { Card, CardHeader } from './components/Card';
-export { Badge, type BadgeTone } from './components/Badge';
+export { Badge } from './components/Badge';
 export { Callout } from './components/Callout';
 export { Spinner } from './components/Spinner';
 export { EmptyState } from './components/EmptyState';

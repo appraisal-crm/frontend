@@ -1,108 +1,77 @@
 .detail {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.6fr);
+  align-items: start;
   gap: var(--space-4);
 }
+
 .meta {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--ink-muted);
   font-size: var(--text-sm);
 }
-.completeBtn {
-  margin-left: auto;
+
+.meta + p,
+.calculation {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
 }
+
+.completeBtn {
+  margin-inline-start: auto;
+}
+
 .mono {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
+
 .form {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-4);
 }
+
 .valueInput {
-  max-width: 260px;
-  font-family: var(--font-mono);
+  max-inline-size: 20rem;
+  font-variant-numeric: tabular-nums;
 }
-.saveRow {
+
+.saveRow,
+.reportRow {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+.reportRow {
+  color: var(--ink-muted);
+}
+
+.reportRow > svg {
+  flex: none;
+}
+
 .savedNote {
   color: var(--go);
   font-size: var(--text-sm);
 }
 
-.compList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.compItem {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-inset);
-}
-.compData {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  min-width: 0;
-}
-.compPair {
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
-  overflow-wrap: anywhere;
-}
-.compKey {
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
-  margin-right: var(--space-1);
-}
-.compVal {
-  color: var(--ink);
-  font-weight: 500;
-  font-size: var(--text-sm);
-}
-.compEmpty {
-  margin: 0;
-  color: var(--ink-faint);
-  font-size: var(--text-sm);
-}
-.propRow {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr auto;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-  align-items: center;
-}
-.addActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
+@media (max-width: 62rem) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.reportRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-.reportOk {
-  color: var(--go);
-  font-size: var(--text-xs);
-}
-.reportStub {
-  color: var(--warn);
-  font-size: var(--text-xs);
+  .completeBtn {
+    margin-inline-start: 0;
+  }
 }

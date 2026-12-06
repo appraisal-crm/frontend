@@ -1,21 +1,18 @@
 import type { Appraisal } from '@appraisal/api-client';
 import { useTranslation } from 'react-i18next';
 import { AppraisalRow } from './AppraisalRow';
-import styles from './AppraisalsTable.module.css';
+import { RecordsTable } from '../../components/RecordsTable';
 
 export function AppraisalsTable({ appraisals }: { appraisals: Appraisal[] }) {
   const { t } = useTranslation();
   return (
-    <div className={styles.table}>
-      <div className={styles.head}>
-        <span>{t('appraisals.colAppraisal')}</span>
-        <span>{t('appraisals.colValue')}</span>
-        <span>{t('appraisals.colStatus')}</span>
-        <span />
-      </div>
+    <RecordsTable
+      label={t('appraisals.title')}
+      columns={['appraisals.colAppraisal', 'appraisals.colValue', 'appraisals.colStatus', 'common.actions'].map((key) => t(key))}
+    >
       {appraisals.map((a) => (
         <AppraisalRow key={a.id} appraisal={a} />
       ))}
-    </div>
+    </RecordsTable>
   );
 }

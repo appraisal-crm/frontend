@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
 import styles from './Badge.module.css';
 
-export type BadgeTone = 'neutral' | 'active' | 'go' | 'warn' | 'danger';
-
-export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; children: ReactNode }) {
+export function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className={[styles.badge, styles[tone]].join(' ')}>
-      <span className={styles.dot} aria-hidden />
+    <span className={styles.badge}>
+      <span className={styles.dot} aria-hidden="true" />
       {children}
     </span>
   );

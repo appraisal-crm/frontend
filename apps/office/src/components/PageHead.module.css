@@ -1,21 +1,16 @@
 .head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
 }
-.titleRow {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
+
 .title {
-  font-size: var(--text-2xl);
+  font-size: clamp(1.875rem, 4vw, 2.875rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
-.count {
-  font-family: var(--font-mono);
-  font-size: var(--text-base);
-  color: var(--ink-faint);
+
+.description {
+  max-inline-size: 64ch;
+  margin-block-start: var(--space-2);
+  color: var(--ink-muted);
 }

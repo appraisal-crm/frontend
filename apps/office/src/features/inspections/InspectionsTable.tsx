@@ -1,7 +1,7 @@
 import type { Inspection } from '@appraisal/api-client';
 import { useTranslation } from 'react-i18next';
 import { InspectionRow } from './InspectionRow';
-import styles from './InspectionsTable.module.css';
+import { RecordsTable } from '../../components/RecordsTable';
 
 export function InspectionsTable({
   inspections,
@@ -14,16 +14,13 @@ export function InspectionsTable({
 }) {
   const { t } = useTranslation();
   return (
-    <div className={styles.table}>
-      <div className={styles.head}>
-        <span>{t('inspections.colInspection')}</span>
-        <span>{t('inspections.colInspector')}</span>
-        <span>{t('inspections.colStatus')}</span>
-        <span />
-      </div>
+    <RecordsTable
+      label={t('inspections.title')}
+      columns={['inspections.colInspection', 'inspections.colInspector', 'inspections.colStatus', 'common.actions'].map((key) => t(key))}
+    >
       {inspections.map((insp) => (
         <InspectionRow key={insp.id} inspection={insp} canAssign={canAssign} isInspector={isInspector} />
       ))}
-    </div>
+    </RecordsTable>
   );
 }
