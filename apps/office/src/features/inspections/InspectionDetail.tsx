@@ -195,7 +195,7 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
                   <code className={styles.mono}>{photo.s3_key.split('/').pop()}</code>
                   <Button size="sm" variant="secondary" loading={photoDownload.isPending && photoDownload.variables === photo.id}
                     onClick={() => photoDownload.mutate(photo.id)}>
-                    {t('common.download')}
+                    {t('inspections.downloadPhoto')}
                   </Button>
                 </li>
               ))}
