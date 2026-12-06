@@ -9,7 +9,6 @@ export function useRequests() {
   return useQuery({
     queryKey: REQUESTS_KEY,
     queryFn: () => api.requests.list(),
-    refetchInterval: 10_000,
   });
 }
 
