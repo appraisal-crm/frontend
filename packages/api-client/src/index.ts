@@ -65,12 +65,12 @@ export interface ApiClient {
     update: (id: string, fields: Partial<Pick<AppraisalRequest, 'object_type' | 'address'>>) => Promise<AppraisalRequest>;
   };
   inspections: {
-    listInspectors: () => Promise<Inspector[]>;
     list: () => Promise<Inspection[] | { data: Inspection[] }>;
     get: (id: string) => Promise<Inspection>;
     update: (id: string, input: UpdateInspectionInput) => Promise<Inspection>;
     addPhoto: (id: string, filename: string) => Promise<AddPhotoResponse>;
     complete: (id: string) => Promise<Inspection>;
+    listInspectors: () => Promise<Inspector[]>;
   };
   appraisals: {
     list: () => Promise<Appraisal[] | { data: Appraisal[] }>;
@@ -111,12 +111,12 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       update: (id, fields) => reqApi('PATCH', `/requests/${id}`, fields),
     },
     inspections: {
-      listInspectors: () => inspApi('GET', '/inspectors'),
       list: () => inspApi('GET', '/inspections'),
       get: (id) => inspApi('GET', `/inspections/${id}`),
       update: (id, input) => inspApi('PATCH', `/inspections/${id}`, input),
       addPhoto: (id, filename) => inspApi('POST', `/inspections/${id}/photos`, { filename }),
       complete: (id) => inspApi('POST', `/inspections/${id}/complete`),
+      listInspectors: () => inspApi('GET', '/inspectors'),
     },
     appraisals: {
       list: () => reviewApi('GET', '/appraisals'),
