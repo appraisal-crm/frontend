@@ -2,13 +2,13 @@ import { useMutation } from '@tanstack/react-query';
 import { useApi } from '../../lib/useApi';
 import { ApiError, type Inspection } from '@appraisal/api-client';
 import { useAuth } from '@appraisal/auth';
-import { Badge, Button, Callout, Card, CardHeader, Field, Input, Textarea } from '@appraisal/ui';
+import { Badge, Button, Callout, Card, CardHeader, Field, Input, Spinner, Textarea } from '@appraisal/ui';
 import { Camera, Check, Plus, X } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../lib/format';
 import { getInspectorName } from '../../lib/inspectors';
-import { useAddPhoto, useCompleteInspection, useInspectors, useUpdateInspection } from './queries';
+import { useAddPhoto, useCompleteInspection, useInspectionContact, useInspectors, useUpdateInspection } from './queries';
 import styles from './InspectionDetail.module.css';
 
 interface PropRow {
@@ -40,7 +40,7 @@ function toPropertyData(rows: PropRow[]): Record<string, unknown> {
 
 export function InspectionDetail({ inspection }: { inspection: Inspection }) {
   const { t } = useTranslation();
-  const { hasRole } = useAuth();
+  const { hasRole, user } = useAuth();
 
   const update = useUpdateInspection(inspection.id);
   const complete = useCompleteInspection();
@@ -59,6 +59,9 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
 
   const done = inspection.status === 'completed';
   const isInspector = hasRole('inspector');
+  const inspectorId = user?.profile.sub;
+  const assignedToMe = isInspector && Boolean(inspectorId) && inspection.inspector_id === inspectorId;
+  const contact = useInspectionContact(inspection.id, assignedToMe ? inspectorId : undefined);
   const { data: inspectors } = useInspectors(hasRole('appraiser') || hasRole('admin'));
   const canEdit = !done;
 
@@ -113,6 +116,24 @@ export function InspectionDetail({ inspection }: { inspection: Inspection }) {
           </Button>
         )}
       </div>
+
+      {assignedToMe && (
+        <Card>
+          <CardHeader title={t('inspections.contactTitle')} />
+          {contact.isError ? (
+            <Callout tone="danger">{t('inspections.contactError')}</Callout>
+          ) : contact.data ? (
+            <dl className={styles.contact}>
+              <dt>{t('inspections.contactAddress')}</dt>
+              <dd>{contact.data.address || t('requests.noAddress')}</dd>
+              <dt>{t('inspections.contactPhone')}</dt>
+              <dd><a href={`tel:${contact.data.phone_number}`}>{contact.data.phone_number}</a></dd>
+            </dl>
+          ) : (
+            <Spinner />
+          )}
+        </Card>
+      )}
 
       <Card>
         <CardHeader title={t('inspections.dataTitle')} />

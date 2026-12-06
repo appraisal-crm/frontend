@@ -46,6 +46,11 @@ export interface Photo {
   uploaded_at: string;
 }
 
+export interface InspectionContact {
+  address: string | null;
+  phone_number: string;
+}
+
 export interface Inspection {
   id: string;
   request_id: string;
