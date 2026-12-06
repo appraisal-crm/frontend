@@ -11,14 +11,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', loading = false, disabled, className, children, ...rest },
+  { variant = 'primary', size = 'md', loading = false, disabled, type = 'button', className, children, ...rest },
   ref,
 ) {
   return (
     <button
       ref={ref}
       className={[styles.btn, styles[variant], styles[size], className].filter(Boolean).join(' ')}
-      disabled={disabled ?? loading}
+      type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       data-loading={loading || undefined}
       {...rest}
     >

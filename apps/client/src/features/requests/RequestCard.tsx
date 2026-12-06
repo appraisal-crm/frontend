@@ -1,58 +1,52 @@
-import { useMutation } from '@tanstack/react-query';
-import { useApi } from '../../lib/useApi';
 import {
   requestStatusIndex,
   requestStatusOrder,
   type AppraisalRequest,
-  type RequestStatus,
 } from '@appraisal/api-client';
-import { Badge, Button, Callout, StageRail, type BadgeTone } from '@appraisal/ui';
+import { Badge, Button, Callout, StageRail } from '@appraisal/ui';
+import { useMutation } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../lib/format';
+import { useApi } from '../../lib/useApi';
 import styles from './RequestCard.module.css';
 
-const tones: Record<RequestStatus, BadgeTone> = {
-  new: 'neutral',
-  in_progress: 'active',
-  inspection_scheduled: 'warn',
-  inspection_completed: 'active',
-  appraisal: 'active',
-  report_sent: 'active',
-  closed: 'go',
-};
-
-export function RequestCard({ request, index = 0 }: { request: AppraisalRequest; index?: number }) {
+export function RequestCard({ request }: { request: AppraisalRequest }) {
   const { t } = useTranslation();
   const api = useApi();
   const report = useMutation({
     mutationFn: () => api.downloadReport(request.id),
     onSuccess: ({ url }) => window.location.assign(url),
   });
+  const current = requestStatusIndex(request.status);
   const stages = requestStatusOrder.map((key) => ({ key, label: t(`stage.${key}`) }));
 
   return (
-    <article className={`${styles.card} u-enter`} style={{ animationDelay: `${index * 70}ms` }}>
-      <div className={styles.head}>
-        <div>
-          <h3 className={styles.title}>{t(`object.${request.object_type ?? 'apartment'}`)}</h3>
-          <p className={styles.addr}>{request.address || t('card.noAddress')}</p>
-        </div>
-        <Badge tone={tones[request.status]}>{t(`status.${request.status}`)}</Badge>
+    <article className={styles.card}>
+      <div className={styles.object}>
+        <time className={styles.meta} dateTime={request.created_at}>{formatDate(request.created_at)}</time>
+        <h2 className={styles.title}>{t(`object.${request.object_type ?? 'apartment'}`)}</h2>
+        <p className={styles.addr}>{request.address || t('card.noAddress')}</p>
       </div>
-
-      <p className={styles.meta}>
-        № {request.id.slice(0, 8)} · {formatDate(request.created_at)}
-      </p>
 
       <div className={styles.rail}>
-        <StageRail stages={stages} current={requestStatusIndex(request.status)} />
+        <span className={styles.progressLabel}>
+          {t('card.progress', { current: current + 1, total: stages.length })}
+        </span>
+        <StageRail stages={stages} current={current} label={t('card.timeline')} />
       </div>
-      {(request.status === 'report_sent' || request.status === 'closed') && (
-        <Button size="sm" variant="secondary" loading={report.isPending} onClick={() => report.mutate()}>
-          {t('card.downloadReport')}
-        </Button>
-      )}
-      {report.isError && <Callout tone="danger">{t('card.reportUnavailable')}</Callout>}
+
+      <div className={styles.status}>
+        <Badge>{t(`status.${request.status}`)}</Badge>
+        {(request.status === 'report_sent' || request.status === 'closed') && (
+          <Button size="sm" variant="secondary" loading={report.isPending} onClick={() => report.mutate()}>
+            <Download size={16} aria-hidden="true" />
+            {t('card.downloadReport')}
+          </Button>
+        )}
+      </div>
+
+      {report.isError && <div className={styles.error}><Callout tone="danger">{t('card.reportUnavailable')}</Callout></div>}
     </article>
   );
 }

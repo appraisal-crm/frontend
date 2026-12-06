@@ -1,16 +1,17 @@
 .card {
+  min-inline-size: 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
 }
 .pad {
-  padding: var(--space-6);
+  padding: clamp(1rem, 3vw, 1.5rem);
 }
 
 .header {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-5);
@@ -26,6 +27,6 @@
   color: var(--ink-faint);
 }
 .title {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
 }

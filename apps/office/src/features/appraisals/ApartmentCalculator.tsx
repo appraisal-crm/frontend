@@ -8,12 +8,14 @@ import {
 } from '@appraisal/api-client';
 import { Button, Callout, Card, CardHeader, Field, Input, Select, Spinner } from '@appraisal/ui';
 import { Check, Dot, Save } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '../../lib/format';
 import { useApartmentFormulaConfig, useCalculateApartment } from '../formulas/queries';
 import { useApplyApartmentCalculation } from './queries';
 import styles from './ApartmentCalculator.module.css';
+
+const analogTabs = [0, 1, 2, 3];
 
 interface Props {
   appraisal: Appraisal;
@@ -41,6 +43,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
 
   // Active analog tab (0..3)
   const [activeAnalogTab, setActiveAnalogTab] = useState(0);
+  const tabId = useId();
   const [isDirty, setIsDirty] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -170,19 +173,48 @@ export function ApartmentCalculator({ appraisal }: Props) {
     [parsedSubjectArea, subjectDistrict, defaultDist, subjectCondition, subjectRepairClass, defaultRc, subjectFloor, parsedAnalogs]
   );
 
-  // Recalculate live when all required fields are filled
+  // Wait for input to settle and ignore results for a previous set of fields.
   useEffect(() => {
-    if (isAllFilled) {
-      setValidationError(null);
+    if (done || !isDirty || !isAllFilled) return;
+
+    let current = true;
+    const timer = window.setTimeout(() => {
       calculate(currentPayload, {
-        onSuccess: (res) => {
-          setCalcResult(res);
+        onSuccess: (result) => {
+          if (current) setCalcResult(result);
         },
       });
-    } else if (!existingCalc) {
-      setCalcResult(null);
+    }, 250);
+
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [calculate, currentPayload, done, isAllFilled, isDirty]);
+
+  function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
+    const last = analogTabs.length - 1;
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft':
+        next = activeAnalogTab === 0 ? last : activeAnalogTab - 1;
+        break;
+      case 'ArrowRight':
+        next = activeAnalogTab === last ? 0 : activeAnalogTab + 1;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = last;
+        break;
+      default:
+        return;
     }
-  }, [isAllFilled, currentPayload, calculate, existingCalc]);
+    event.preventDefault();
+    setActiveAnalogTab(next);
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  }
 
   function updateAnalog(index: number, patch: Partial<AnalogFormState>) {
     setIsDirty(true);
@@ -207,7 +239,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
   }
 
   if (configLoading) {
-    return <Spinner />;
+    return <Spinner label={t('common.loading')} />;
   }
 
   const districtOptions = config?.district_prices?.map((d) => d.name) ?? [
@@ -263,7 +295,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
               )}
               <Button
                 loading={applyMutation.isPending}
-                disabled={!isAllFilled && !isDirty}
+                disabled={!isAllFilled || isSaved && !isDirty}
                 onClick={handleSaveAndApply}
               >
                 <Save size={14} />
@@ -396,16 +428,29 @@ export function ApartmentCalculator({ appraisal }: Props) {
             {t('apartmentCalc.analogsLegend')}
           </legend>
 
-          <div className={styles.analogsTabs}>
-            {[0, 1, 2, 3].map((idx) => {
+          <div
+            className={styles.analogsTabs}
+            role="tablist"
+            aria-label={t('apartmentCalc.analogsLegend')}
+            onKeyDown={handleTabKey}
+          >
+            {analogTabs.map((idx) => {
               const a = analogs[idx];
               const isFilled = parseFloat(a?.price_per_sqm || '0') > 0 && parseFloat(a?.area || '0') > 0;
               return (
                 <button
                   key={idx}
                   type="button"
-                  className={`${styles.tabBtn} ${activeAnalogTab === idx ? styles.tabBtnActive : ''}`}
-                  onClick={() => setActiveAnalogTab(idx)}
+                  id={`${tabId}-tab-${idx}`}
+                  role="tab"
+                  className={styles.tabBtn}
+                  aria-selected={activeAnalogTab === idx}
+                  aria-controls={`${tabId}-panel-${idx}`}
+                  tabIndex={activeAnalogTab === idx ? 0 : -1}
+                  onClick={(event) => {
+                    setActiveAnalogTab(idx);
+                    event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                  }}
                 >
                   <span>{t('apartmentCalc.analogTab', { num: idx + 1 })}</span>
                   {isFilled && a ? (
@@ -422,8 +467,15 @@ export function ApartmentCalculator({ appraisal }: Props) {
             })}
           </div>
 
-          {activeAnalog && (
-            <div className={styles.gridAnalog}>
+          {analogTabs.map((idx) => (
+            <div
+              key={idx}
+              id={`${tabId}-panel-${idx}`}
+              role="tabpanel"
+              aria-labelledby={`${tabId}-tab-${idx}`}
+              hidden={activeAnalogTab !== idx}
+            >
+              {activeAnalogTab === idx && activeAnalog && <div className={styles.gridAnalog}>
               {/* Row 1: Price, Bargaining, Area, District */}
               <div className={styles.gridAnalogRow1}>
                 <Field label={t('apartmentCalc.pricePerSqM')} htmlFor={`oa-${activeAnalogTab}-price`}>
@@ -540,13 +592,14 @@ export function ApartmentCalculator({ appraisal }: Props) {
                   </Select>
                 </Field>
               </div>
+              </div>}
             </div>
-          )}
+          ))}
         </fieldset>
 
         {/* 3. Detailed Step-by-Step Breakdown Table */}
         {calcResult && isAllFilled ? (
-          <div className={styles.tableWrapper}>
+          <div className={styles.tableWrapper} role="region" aria-label={t('apartmentCalc.breakdown')} tabIndex={0}>
             <table className={styles.resultTable}>
               <thead>
                 <tr>
@@ -560,7 +613,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
               </thead>
               <tbody>
                 <tr>
-                  <td className={styles.stepCol}>{t('apartmentCalc.rowInitialPrice')}</td>
+                  <th scope="row" className={styles.stepCol}>{t('apartmentCalc.rowInitialPrice')}</th>
                   <td>—</td>
                   {calcResult.analogs.map((a) => (
                     <td key={a.index}>{formatMoney(a.initial_price.toFixed(0))}</td>
@@ -568,7 +621,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
                 </tr>
 
                 <tr>
-                  <td className={styles.stepCol}>1. {t('apartmentCalc.rowBargaining')}</td>
+                  <th scope="row" className={styles.stepCol}>1. {t('apartmentCalc.rowBargaining')}</th>
                   <td>—</td>
                   {calcResult.analogs.map((a) => (
                     <td key={a.index}>
@@ -581,7 +634,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
                 </tr>
 
                 <tr>
-                  <td className={styles.stepCol}>2. {t('apartmentCalc.rowLocation')}</td>
+                  <th scope="row" className={styles.stepCol}>2. {t('apartmentCalc.rowLocation')}</th>
                   <td>{subjectDistrict || defaultDist}</td>
                   {calcResult.analogs.map((a, i) => (
                     <td key={a.index}>
@@ -594,7 +647,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
                 </tr>
 
                 <tr>
-                  <td className={styles.stepCol}>3. {t('apartmentCalc.rowArea')}</td>
+                  <th scope="row" className={styles.stepCol}>3. {t('apartmentCalc.rowArea')}</th>
                   <td>{subjectArea} м²</td>
                   {calcResult.analogs.map((a, i) => (
                     <td key={a.index}>
@@ -607,7 +660,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
                 </tr>
 
                 <tr>
-                  <td className={styles.stepCol}>4. {t('apartmentCalc.rowRepair')}</td>
+                  <th scope="row" className={styles.stepCol}>4. {t('apartmentCalc.rowRepair')}</th>
                   <td>{t(`condition.${subjectCondition}`)}</td>
                   {calcResult.analogs.map((a, i) => (
                     <td key={a.index}>
@@ -620,7 +673,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
                 </tr>
 
                 <tr>
-                  <td className={styles.stepCol}>5. {t('apartmentCalc.rowFloor')}</td>
+                  <th scope="row" className={styles.stepCol}>5. {t('apartmentCalc.rowFloor')}</th>
                   <td>{t(`floor.${subjectFloor}`)}</td>
                   {calcResult.analogs.map((a, i) => (
                     <td key={a.index}>
@@ -633,7 +686,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
                 </tr>
 
                 <tr className={styles.subRow}>
-                  <td className={styles.stepCol}>6. {t('apartmentCalc.rowSumM')}</td>
+                  <th scope="row" className={styles.stepCol}>6. {t('apartmentCalc.rowSumM')}</th>
                   <td>—</td>
                   {calcResult.analogs.map((a) => (
                     <td key={a.index}>{a.total_abs_adjustment.toFixed(2)}%</td>
@@ -641,7 +694,7 @@ export function ApartmentCalculator({ appraisal }: Props) {
                 </tr>
 
                 <tr className={styles.subRow}>
-                  <td className={styles.stepCol}>7. {t('apartmentCalc.rowWeight')}</td>
+                  <th scope="row" className={styles.stepCol}>7. {t('apartmentCalc.rowWeight')}</th>
                   <td>—</td>
                   {calcResult.analogs.map((a) => (
                     <td key={a.index}>
@@ -694,6 +747,8 @@ export function ApartmentCalculator({ appraisal }: Props) {
             )}
           </div>
         )}
+
+        {isAllFilled && calcMutation.isError && <Callout tone="danger">{t('apartmentCalc.previewError')}</Callout>}
 
         {applyMutation.isError && (
           <Callout tone="danger">{t('appraisals.saveErr')}</Callout>

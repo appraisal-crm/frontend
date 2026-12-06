@@ -1,0 +1,76 @@
+.root {
+  display: inline-flex;
+  flex: none;
+}
+
+.trigger {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.panel {
+  position: fixed;
+  inset: auto;
+  inset-block-start: var(--language-top, var(--header-h));
+  inset-inline-end: clamp(0.5rem, var(--language-right, 0.5rem), max(0.5rem, 100vw - 10.5rem));
+  inline-size: min(10rem, 100vw - 1rem);
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.option {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.option[aria-pressed="true"] {
+  border-inline-start-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+@supports (position-area: block-end span-inline-start) {
+  .trigger {
+    anchor-name: var(--language-anchor);
+  }
+
+  .panel {
+    inset: auto;
+    position-anchor: var(--language-anchor);
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  }
+}

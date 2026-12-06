@@ -1,41 +1,46 @@
 import { useAuth } from '@appraisal/auth';
-import { Avatar, Button } from '@appraisal/ui';
+import { Avatar, Button, Spinner } from '@appraisal/ui';
 import { LogOut } from 'lucide-react';
+import { Suspense, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { visibleNav } from '../lib/nav';
 import { Brand } from './Brand';
 import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
 import styles from './AppShell.module.css';
 
-const KNOWN_ROLES = ['appraiser', 'inspector', 'admin', 'client'];
-
 export function AppShell() {
   const { user, roles, logout } = useAuth();
   const { t } = useTranslation();
-  const location = useLocation();
-  const name = user?.profile.preferred_username ?? user?.profile.name ?? 'Staff';
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const mainRef = useRef<HTMLElement>(null);
+  const name = user?.profile.name ?? user?.profile.preferred_username ?? t('common.userFallback');
   const nav = visibleNav(roles);
-  const shownRoles = roles.filter((r) => KNOWN_ROLES.includes(r)).map((r) => t(`role.${r}`));
+
+  useEffect(() => {
+    if (navigationType !== 'POP') {
+      window.scrollTo(0, 0);
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [pathname, navigationType]);
 
   return (
     <div className={styles.shell}>
+      <a className="u-skip" href="#office-content">{t('common.skip')}</a>
       <aside className={styles.sidebar}>
-        <div className={styles.brand}>
-          <Brand sub={t('brand.sub')} />
-        </div>
-        <nav className={styles.nav}>
-          {nav.map(({ to, labelKey, icon: Icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)}>
-              <Icon size={17} strokeWidth={2} />
-              {t(labelKey)}
-            </NavLink>
-          ))}
-        </nav>
-        <div className={styles.roles}>
-          <span className={styles.roleList}>{shownRoles.join(' · ') || '—'}</span>
-        </div>
+        <Link to="/" className={styles.brand}><Brand /></Link>
+        {nav.length > 0 && (
+          <nav className={styles.nav} aria-label={t('common.navigation')}>
+            {nav.map(({ to, labelKey, icon: Icon }) => (
+              <NavLink key={to} to={to} className={({ isActive }) => isActive ? `${styles.link} ${styles.active}` : styles.link}>
+                <Icon size={18} aria-hidden="true" />
+                <span>{t(labelKey)}</span>
+              </NavLink>
+            ))}
+          </nav>
+        )}
       </aside>
 
       <div className={styles.body}>
@@ -47,15 +52,17 @@ export function AppShell() {
           <div className={styles.controls}>
             <LanguageToggle />
             <ThemeToggle />
-            <Button variant="ghost" size="sm" onClick={() => void logout()}>
-              <LogOut size={15} strokeWidth={2} />
-              {t('common.signOut')}
+            <Button variant="ghost" size="sm" onClick={() => void logout()} aria-label={t('common.signOut')}>
+              <LogOut size={17} aria-hidden="true" />
+              <span className={styles.signOut}>{t('common.signOut')}</span>
             </Button>
           </div>
         </header>
 
-        <main className={`${styles.content} u-enter`} key={location.pathname}>
-          <Outlet />
+        <main className={styles.content} id="office-content" tabIndex={-1} ref={mainRef}>
+          <Suspense fallback={<div className={styles.loading}><Spinner label={t('common.loading')} /></div>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

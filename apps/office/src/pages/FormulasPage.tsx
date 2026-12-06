@@ -8,7 +8,7 @@ export function FormulasPage() {
 
   return (
     <div>
-      <PageHead eyebrow={t('formulas.eyebrow')} title={t('formulas.title')} />
+      <PageHead title={t('formulas.title')} description={t('formulas.description')} />
       <div className={styles.gap}>
         <FormulasEditor />
       </div>

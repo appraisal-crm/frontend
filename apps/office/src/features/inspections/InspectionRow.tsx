@@ -3,11 +3,12 @@ import { Badge, Button, Callout, Select } from '@appraisal/ui';
 import { Check, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { RecordCell } from '../../components/RecordsTable';
+import styles from '../../components/RecordDetails.module.css';
 import { formatDate } from '../../lib/format';
 import { getInspectorName } from '../../lib/inspectors';
 import { useAssignInspector, useCompleteInspection, useInspectors } from './queries';
-import styles from './InspectionsTable.module.css';
 
 export function InspectionRow({
   inspection,
@@ -19,17 +20,18 @@ export function InspectionRow({
   isInspector: boolean;
 }) {
   const { t } = useTranslation();
+  const { search } = useLocation();
   const complete = useCompleteInspection();
   const assign = useAssignInspector();
   const [assigning, setAssigning] = useState(false);
   const [selectedInspector, setSelectedInspector] = useState('');
   const inspectors = useInspectors(canAssign);
-
   const done = inspection.status === 'completed';
+  const canSubmit = inspectors.data?.some(({ id }) => id === selectedInspector);
 
-  function submitAssign(e: FormEvent) {
-    e.preventDefault();
-    if (!inspectors.data?.some(({ id }) => id === selectedInspector)) return;
+  function submitAssign(event: FormEvent) {
+    event.preventDefault();
+    if (!canSubmit) return;
     assign.mutate(
       { id: inspection.id, inspectorId: selectedInspector },
       { onSuccess: () => setAssigning(false) },
@@ -37,74 +39,77 @@ export function InspectionRow({
   }
 
   return (
-    <div className={styles.row}>
-      <div className={styles.req}>
-        <Link to={`/inspections/${inspection.id}`} className={styles.reqLink}>
-          <span className={styles.reqId}>{t('inspections.reqNo', { id: inspection.request_id.slice(0, 8) })}</span>
-        </Link>
-        <span className={styles.date}>{t('inspections.assignedOn', { date: formatDate(inspection.created_at) })}</span>
-      </div>
-
-      <div className={styles.assignee}>
-        {inspection.inspector_id ? (
-          <span className={styles.mono}>{getInspectorName(inspection.inspector_id, inspectors.data)}</span>
-        ) : (
-          <span className={styles.unassigned}>{t('inspections.unassigned')}</span>
+    <tr role="row">
+      <RecordCell kind="subject">
+        <div className={styles.subject}>
+          <Link to={`/inspections/${inspection.id}`} state={{ listSearch: search }} className={styles.title}>
+            {t('inspections.reqNo', { id: inspection.request_id.slice(0, 8) })}
+          </Link>
+          <span className={styles.meta}>{t('inspections.assignedOn', { date: formatDate(inspection.created_at) })}</span>
+        </div>
+      </RecordCell>
+      <RecordCell label={t('inspections.colInspector')}>
+        <span className={styles.secondary}>
+          {inspection.inspector_id
+            ? getInspectorName(inspection.inspector_id, inspectors.data)
+            : t('inspections.unassigned')}
+        </span>
+      </RecordCell>
+      <RecordCell kind="status" label={t('inspections.colStatus')}>
+        <Badge>{t(`inspStatus.${inspection.status}`)}</Badge>
+      </RecordCell>
+      <RecordCell kind="action">
+        {((isInspector || canAssign) && !done) && (
+          <div className={styles.actions}>
+            {isInspector && (
+              <Button size="sm" loading={complete.isPending} onClick={() => complete.mutate(inspection.id)}>
+                <Check size={15} aria-hidden="true" />
+                {t('inspections.complete')}
+              </Button>
+            )}
+            {complete.isError && <Callout tone="danger">{t('inspections.completeError')}</Callout>}
+            {canAssign && !assigning && (
+              <Button size="sm" variant="secondary" onClick={() => {
+                setSelectedInspector(inspection.inspector_id ?? '');
+                assign.reset();
+                setAssigning(true);
+              }}>
+                <UserPlus size={15} aria-hidden="true" />
+                {t(inspection.inspector_id ? 'inspections.reassign' : 'inspections.assign')}
+              </Button>
+            )}
+            {canAssign && assigning && (
+              <form className={styles.assignForm} onSubmit={submitAssign}>
+                {inspectors.isError && <Callout tone="danger">{t('inspections.directoryError')}</Callout>}
+                {assign.isError && <Callout tone="danger">{t('inspections.assignError')}</Callout>}
+                <Select
+                  autoFocus
+                  aria-label={t('inspections.selectInspector')}
+                  value={selectedInspector}
+                  onChange={(event) => setSelectedInspector(event.target.value)}
+                  disabled={inspectors.isPending || inspectors.isError || assign.isPending}
+                  required
+                >
+                  <option value="">{t('inspections.selectInspector')}</option>
+                  {inspectors.data?.map((inspector) => (
+                    <option key={inspector.id} value={inspector.id}>
+                      {inspector.name || inspector.username} (@{inspector.username})
+                    </option>
+                  ))}
+                </Select>
+                <div className={styles.assignButtons}>
+                  <Button size="sm" type="submit" loading={assign.isPending} disabled={!canSubmit}>
+                    {t('common.ok')}
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={assign.isPending} onClick={() => setAssigning(false)}>
+                    {t('common.cancel')}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </div>
         )}
-      </div>
-
-      <div>
-        <Badge tone={done ? 'go' : 'warn'}>{t(`inspStatus.${inspection.status}`)}</Badge>
-      </div>
-
-      <div className={styles.action}>
-        {isInspector && !done && (
-          <Button size="sm" loading={complete.isPending} onClick={() => complete.mutate(inspection.id)}>
-            <Check size={14} strokeWidth={2.5} />
-            {t('inspections.complete')}
-          </Button>
-        )}
-        {canAssign && !done && !assigning && (
-          <Button size="sm" variant="secondary" onClick={() => {
-            setSelectedInspector(inspection.inspector_id ?? '');
-            setAssigning(true);
-          }}>
-            <UserPlus size={14} strokeWidth={2} />
-            {t(inspection.inspector_id ? 'inspections.reassign' : 'inspections.assign')}
-          </Button>
-        )}
-        {canAssign && assigning && (
-          <form className={styles.assignForm} onSubmit={submitAssign}>
-            {inspectors.isError && <Callout tone="danger">{t('inspections.directoryError')}</Callout>}
-            {assign.isError && <Callout tone="danger">{t('inspections.assignError')}</Callout>}
-            <Select
-              autoFocus
-              aria-label={t('inspections.selectInspector')}
-              value={selectedInspector}
-              onChange={(e) => setSelectedInspector(e.target.value)}
-              disabled={inspectors.isPending || inspectors.isError}
-            >
-              <option value="">{t('inspections.selectInspector')}</option>
-              {inspectors.data?.map((inspector) => (
-                <option key={inspector.id} value={inspector.id}>
-                  {inspector.name || inspector.username} (@{inspector.username})
-                </option>
-              ))}
-            </Select>
-            <Button
-              size="sm"
-              type="submit"
-              loading={assign.isPending}
-              disabled={!inspectors.data?.some(({ id }) => id === selectedInspector)}
-            >
-              {t('common.ok')}
-            </Button>
-            <Button size="sm" variant="ghost" type="button" onClick={() => setAssigning(false)}>
-              {t('common.cancel')}
-            </Button>
-          </form>
-        )}
-      </div>
-    </div>
+      </RecordCell>
+    </tr>
   );
 }

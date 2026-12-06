@@ -1,17 +1,19 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { HomeRedirect } from '../components/HomeRedirect';
 import { RequireAuth } from '../components/RequireAuth';
 import { RequireRole } from '../components/RequireRole';
-import { AppraisalPage } from '../pages/AppraisalPage';
-import { AppraisalsPage } from '../pages/AppraisalsPage';
 import { CallbackPage } from '../pages/CallbackPage';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
-import { FormulasPage } from '../pages/FormulasPage';
-import { InspectionPage } from '../pages/InspectionPage';
-import { InspectionsPage } from '../pages/InspectionsPage';
-import { RequestsPage } from '../pages/RequestsPage';
 import { Providers } from './providers';
+
+const AppraisalPage = lazy(() => import('../pages/AppraisalPage').then((module) => ({ default: module.AppraisalPage })));
+const AppraisalsPage = lazy(() => import('../pages/AppraisalsPage').then((module) => ({ default: module.AppraisalsPage })));
+const FormulasPage = lazy(() => import('../pages/FormulasPage').then((module) => ({ default: module.FormulasPage })));
+const InspectionPage = lazy(() => import('../pages/InspectionPage').then((module) => ({ default: module.InspectionPage })));
+const InspectionsPage = lazy(() => import('../pages/InspectionsPage').then((module) => ({ default: module.InspectionsPage })));
+const RequestsPage = lazy(() => import('../pages/RequestsPage').then((module) => ({ default: module.RequestsPage })));
 
 export function App() {
   return (

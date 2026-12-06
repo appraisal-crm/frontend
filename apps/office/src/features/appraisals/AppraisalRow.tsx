@@ -1,53 +1,56 @@
 import type { Appraisal } from '@appraisal/api-client';
 import { useAuth } from '@appraisal/auth';
-import { Badge, Button } from '@appraisal/ui';
+import { Badge, Button, Callout } from '@appraisal/ui';
 import { Hand } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { RecordCell } from '../../components/RecordsTable';
+import styles from '../../components/RecordDetails.module.css';
 import { formatDate, formatMoney } from '../../lib/format';
 import { useTakeAppraisal } from './queries';
-import styles from './AppraisalsTable.module.css';
 
 export function AppraisalRow({ appraisal }: { appraisal: Appraisal }) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { search } = useLocation();
   const take = useTakeAppraisal();
-
   const done = appraisal.status === 'completed';
   const myId = user?.profile.sub;
 
   return (
-    <div className={styles.row}>
-      <div className={styles.req}>
-        <Link to={`/appraisals/${appraisal.id}`} className={styles.reqLink}>
-          <span className={styles.reqId}>{t('appraisals.reqNo', { id: appraisal.request_id.slice(0, 8) })}</span>
-        </Link>
-        <span className={styles.date}>{t('appraisals.createdOn', { date: formatDate(appraisal.created_at) })}</span>
-      </div>
-
-      <div className={styles.value}>
-        <span className={appraisal.market_value ? undefined : styles.noValue}>
+    <tr role="row">
+      <RecordCell kind="subject">
+        <div className={styles.subject}>
+          <Link to={`/appraisals/${appraisal.id}`} state={{ listSearch: search }} className={styles.title}>
+            {t('appraisals.reqNo', { id: appraisal.request_id.slice(0, 8) })}
+          </Link>
+          <span className={styles.meta}>{t('appraisals.createdOn', { date: formatDate(appraisal.created_at) })}</span>
+        </div>
+      </RecordCell>
+      <RecordCell label={t('appraisals.colValue')}>
+        <span className={appraisal.market_value ? styles.value : styles.secondary}>
           {formatMoney(appraisal.market_value)}
         </span>
-      </div>
-
-      <div>
-        <Badge tone={done ? 'go' : 'warn'}>{t(`apprStatus.${appraisal.status}`)}</Badge>
-      </div>
-
-      <div className={styles.action}>
+      </RecordCell>
+      <RecordCell kind="status" label={t('appraisals.colStatus')}>
+        <Badge>{t(`apprStatus.${appraisal.status}`)}</Badge>
+      </RecordCell>
+      <RecordCell kind="action">
         {!done && !appraisal.appraiser_id && myId && (
-          <Button
-            size="sm"
-            variant="secondary"
-            loading={take.isPending}
-            onClick={() => take.mutate({ id: appraisal.id, appraiserId: myId })}
-          >
-            <Hand size={14} strokeWidth={2} />
-            {t('appraisals.take')}
-          </Button>
+          <div className={styles.actions}>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={take.isPending}
+              onClick={() => take.mutate({ id: appraisal.id, appraiserId: myId })}
+            >
+              <Hand size={15} aria-hidden="true" />
+              {t('appraisals.take')}
+            </Button>
+            {take.isError && <Callout tone="danger">{t('appraisals.takeError')}</Callout>}
+          </div>
         )}
-      </div>
-    </div>
+      </RecordCell>
+    </tr>
   );
 }

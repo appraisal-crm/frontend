@@ -1,36 +1,46 @@
 import { useAuth } from '@appraisal/auth';
-import { Button, useTheme } from '@appraisal/ui';
+import { Button, Callout, SignInLayout, useTheme } from '@appraisal/ui';
 import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Brand } from './Brand';
 import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
-import styles from './SignInScreen.module.css';
 
 export function SignInScreen() {
   const { login } = useAuth();
   const { t, i18n } = useTranslation();
   const { theme } = useTheme();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function signIn() {
+    setFailed(false);
+    setPending(true);
+    try {
+      await login({ locale: i18n.language, theme });
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <div className={styles.screen}>
-      <div className={styles.card}>
-        <div className={styles.cardTop}>
-          <Brand sub={t('brand.sub')} />
-          <div className={styles.controls}>
-            <LanguageToggle />
-            <ThemeToggle />
-          </div>
-        </div>
-        <div className={styles.body}>
-          <h1 className={styles.title}>{t('signin.title')}</h1>
-          <p className={styles.lead}>{t('signin.lead')}</p>
-        </div>
-        <Button onClick={() => void login({ locale: i18n.language, theme })}>
-          {t('common.signIn')}
-          <ArrowRight size={16} strokeWidth={2.25} />
-        </Button>
-      </div>
-    </div>
+    <SignInLayout
+      brand={<Brand />}
+      controls={<><LanguageToggle /><ThemeToggle /></>}
+      title={t('signin.title')}
+      description={t('signin.lead')}
+      action={
+        <>
+          <Button loading={pending} onClick={() => void signIn()}>
+            {t('common.signIn')}
+            <ArrowRight size={17} aria-hidden="true" />
+          </Button>
+          {failed && <Callout tone="danger">{t('signin.error')}</Callout>}
+        </>
+      }
+    />
   );
 }

@@ -1,10 +1,13 @@
 export { Button, type ButtonProps } from './components/Button';
 export { Field, Input, Textarea, Select } from './components/Field';
 export { Card, CardHeader } from './components/Card';
-export { Badge, type BadgeTone } from './components/Badge';
+export { Badge } from './components/Badge';
 export { Callout } from './components/Callout';
 export { Spinner } from './components/Spinner';
 export { EmptyState } from './components/EmptyState';
 export { Avatar } from './components/Avatar';
 export { StageRail, type Stage } from './components/StageRail';
 export { useTheme, type Theme } from './useTheme';
+export { BrandIdentity } from './components/BrandIdentity';
+export { SignInLayout } from './components/SignInLayout';
+export { LanguageMenu } from './components/LanguageMenu';

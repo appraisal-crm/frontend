@@ -1,5 +1,5 @@
 .btn {
-  --_bg: var(--accent);
+  --_bg: var(--action);
   --_fg: var(--on-accent);
   --_bd: transparent;
   position: relative;
@@ -13,19 +13,12 @@
   color: var(--_fg);
   font-family: var(--font-body);
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
   transition:
-    transform 0.08s ease,
     background 0.15s ease,
-    box-shadow 0.15s ease,
     border-color 0.15s ease;
-}
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-.btn:active:not(:disabled) {
-  transform: translateY(0);
 }
 .btn:disabled {
   opacity: 0.5;
@@ -50,26 +43,32 @@
 .label {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
 }
 
+.label > svg {
+  flex: none;
+}
+
 .md {
-  padding: 9px 16px;
+  min-block-size: 44px;
+  padding: 10px 16px;
   font-size: var(--text-sm);
 }
 .sm {
-  padding: 5px 11px;
+  min-block-size: 36px;
+  padding: 7px 12px;
   font-size: var(--text-xs);
   border-radius: var(--radius-sm);
 }
 
 .primary {
-  --_bg: var(--accent);
+  --_bg: var(--action);
   --_fg: var(--on-accent);
-  box-shadow: var(--shadow-sm);
 }
 .primary:hover:not(:disabled) {
-  --_bg: var(--accent-strong);
+  --_bg: var(--action-hover);
 }
 
 .secondary {

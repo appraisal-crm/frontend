@@ -3,14 +3,20 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
 const ru = {
-  brand: { name: 'АВАНГАРД', sub: 'рабочее место' },
+  brand: { name: 'АВАНГАРД', tabTitle: 'Сотрудники' },
   common: {
+    skip: 'К содержимому',
+    navigation: 'Разделы рабочего кабинета',
+    userFallback: 'Сотрудник',
+    retry: 'Повторить',
+    actions: 'Действия',
+    emptyPage: 'На этой странице записей нет',
     pagination: 'Страницы',
     previousPage: 'Назад',
     nextPage: 'Далее',
     currentPage: 'Страница {{page}}', signIn: 'Войти', signOut: 'Выйти', loading: 'Загрузка', ok: 'ОК', cancel: 'Отмена', add: 'Добавить', delete: 'Удалить' },
   theme: { light: 'Светлая тема', dark: 'Тёмная тема' },
-  lang: { switch: 'English' },
+  lang: { select: 'Выбрать язык' },
   nav: { requests: 'Заявки', inspections: 'Осмотры', appraisals: 'Оценки', formulas: 'Формулы' },
   condition: {
     excellent: 'Отличное',
@@ -24,7 +30,12 @@ const ru = {
     last: 'Последний',
   },
   formulas: {
-    eyebrow: 'Администратор',
+    description: 'Настройте исходные значения и поправки для расчёта стоимости квартир.',
+    position: 'Позиция в списке: {{name}}',
+    moveRow: 'Перетащите строку, чтобы изменить порядок',
+    floorCell: 'Объект: {{subject}}, аналог: {{analog}}',
+    order: 'Порядок',
+    moved: '{{name}}: позиция {{position}}.',
     title: 'Настройка формул и коэффициентов',
     loadError: 'Не удалось загрузить настройки формул.',
     saveBtn: 'Сохранить формулы',
@@ -56,6 +67,8 @@ const ru = {
     newCostPlaceholder: 'Стоимость',
   },
   apartmentCalc: {
+    breakdown: 'Пошаговый расчёт',
+    previewError: 'Не удалось рассчитать предварительную стоимость.',
     title: 'Калькулятор оценки квартиры',
     intro: 'Автоматический пошаговый расчет рыночной стоимости квартиры на основе 4 объектов-аналогов.',
     subjectLegend: 'Объект оценки (ОО)',
@@ -105,7 +118,6 @@ const ru = {
     weight: 'Вес в согласовании',
     classNum: 'Класс {{num}}',
   },
-  role: { appraiser: 'Оценщик', inspector: 'Инспектор', admin: 'Администратор', client: 'Клиент' },
   status: {
     new: 'Новая',
     in_progress: 'В работе',
@@ -128,31 +140,35 @@ const ru = {
   inspStatus: { scheduled: 'Назначен', completed: 'Завершён' },
   apprStatus: { in_progress: 'В работе', completed: 'Завершена' },
   signin: {
-    title: 'Рабочее место сотрудника',
+    error: 'Не удалось войти. Попробуйте ещё раз.',
+    title: 'Вход',
     lead: 'Войдите корпоративным аккаунтом.',
   },
   forbidden: { title: 'Нет доступа', body: 'У вашей учётной записи нет роли для этого раздела. Обратитесь к администратору.' },
   requests: {
     statusError: 'Не удалось изменить статус заявки.',
-    eyebrow: 'Оценщик',
+    requestId: 'ID заявки',
+    advance: {
+      in_progress: 'Взять в работу',
+      inspection_scheduled: 'Назначить осмотр',
+      appraisal: 'Начать оценку',
+      closed: 'Закрыть заявку',
+    },
     title: 'Заявки',
     empty: 'Заявок нет',
     emptyBody: 'Новые заявки появятся здесь, как только клиенты их подадут.',
     errLoad: 'Не удалось загрузить заявки.',
     colObject: 'Объект',
-    colPipeline: 'Пайплайн',
     colStatus: 'Статус',
     done: 'Завершена',
     noAddress: 'Адрес не указан',
   },
   inspections: {
+    completeError: 'Не удалось завершить осмотр.',
     reassign: 'Переназначить',
     directoryError: 'Не удалось загрузить список осмотрщиков.',
     assignError: 'Не удалось назначить осмотрщика.',
-    eyebrowInspector: 'Инспектор',
-    eyebrow: 'Осмотры',
     title: 'Осмотры',
-    assignHint: 'Назначение инспектора — по его идентификатору. Инспектор увидит осмотр в своём списке.',
     emptyInspector: 'Назначенные вам осмотры появятся здесь.',
     emptyStaff: 'Осмотры создаются автоматически, когда заявка переходит в стадию «Осмотр назначен».',
     empty: 'Осмотров нет',
@@ -187,6 +203,7 @@ const ru = {
     saveConflict: 'Осмотр изменён кем-то ещё — обновите страницу и повторите.',
     saveErr: 'Не удалось сохранить.',
     photos: 'Фотографии',
+    noPhotos: 'Фото ещё не добавлены.',
     addPhoto: 'Добавить фото',
     photoUploaded: 'загружено',
     photoStub: 'зарегистрировано, файл не загружен',
@@ -195,7 +212,7 @@ const ru = {
     downloadPhoto: 'Скачать',
   },
   appraisals: {
-    eyebrow: 'Оценщик',
+    takeError: 'Не удалось взять оценку в работу.',
     title: 'Оценки',
     empty: 'Оценок нет',
     emptyHint: 'Оценка создаётся автоматически, когда заявка переходит в стадию «Оценка».',
@@ -242,14 +259,20 @@ const ru = {
 };
 
 const en: typeof ru = {
-  brand: { name: 'AVANGARD', sub: 'staff workspace' },
+  brand: { name: 'AVANGARD', tabTitle: 'Staff' },
   common: {
+    skip: 'Skip to content',
+    navigation: 'Workspace sections',
+    userFallback: 'Staff member',
+    retry: 'Retry',
+    actions: 'Actions',
+    emptyPage: 'No records on this page',
     pagination: 'Pagination',
     previousPage: 'Previous',
     nextPage: 'Next',
     currentPage: 'Page {{page}}', signIn: 'Sign in', signOut: 'Sign out', loading: 'Loading', ok: 'OK', cancel: 'Cancel', add: 'Add', delete: 'Delete' },
   theme: { light: 'Light theme', dark: 'Dark theme' },
-  lang: { switch: 'Русский' },
+  lang: { select: 'Choose a language' },
   nav: { requests: 'Requests', inspections: 'Inspections', appraisals: 'Appraisals', formulas: 'Formulas' },
   condition: {
     excellent: 'Excellent',
@@ -263,7 +286,12 @@ const en: typeof ru = {
     last: 'Last',
   },
   formulas: {
-    eyebrow: 'Administrator',
+    description: 'Set the inputs and adjustments used to calculate apartment values.',
+    position: 'List position: {{name}}',
+    moveRow: 'Drag the row to change its position',
+    floorCell: 'Subject: {{subject}}, comparable: {{analog}}',
+    order: 'Order',
+    moved: '{{name}}: position {{position}}.',
     title: 'Formula & Coefficient Settings',
     loadError: 'Failed to load formula settings.',
     saveBtn: 'Save formulas',
@@ -295,6 +323,8 @@ const en: typeof ru = {
     newCostPlaceholder: 'Cost',
   },
   apartmentCalc: {
+    breakdown: 'Calculation breakdown',
+    previewError: 'Could not calculate the estimated value.',
     title: 'Apartment Valuation Calculator',
     intro: 'Automated step-by-step market valuation of an apartment based on 4 analog objects.',
     subjectLegend: 'Subject Object (ОО)',
@@ -344,7 +374,6 @@ const en: typeof ru = {
     weight: 'Reconciliation weight',
     classNum: 'Class {{num}}',
   },
-  role: { appraiser: 'Appraiser', inspector: 'Inspector', admin: 'Administrator', client: 'Client' },
   status: {
     new: 'New',
     in_progress: 'In progress',
@@ -367,31 +396,35 @@ const en: typeof ru = {
   inspStatus: { scheduled: 'Scheduled', completed: 'Completed' },
   apprStatus: { in_progress: 'In progress', completed: 'Completed' },
   signin: {
-    title: 'Staff workspace',
+    error: 'Could not sign in. Please try again.',
+    title: 'Sign in',
     lead: 'Sign in with your corporate account.',
   },
   forbidden: { title: 'No access', body: 'Your account has no role for this section. Contact an administrator.' },
   requests: {
     statusError: 'Could not change the request status.',
-    eyebrow: 'Appraiser',
+    requestId: 'Request ID',
+    advance: {
+      in_progress: 'Take request',
+      inspection_scheduled: 'Schedule inspection',
+      appraisal: 'Start appraisal',
+      closed: 'Close request',
+    },
     title: 'Requests',
     empty: 'No requests',
     emptyBody: 'New requests will appear here as soon as clients submit them.',
     errLoad: 'Could not load requests.',
     colObject: 'Object',
-    colPipeline: 'Pipeline',
     colStatus: 'Status',
     done: 'Completed',
     noAddress: 'No address',
   },
   inspections: {
+    completeError: 'Could not complete the inspection.',
     reassign: 'Reassign',
     directoryError: 'Could not load inspectors.',
     assignError: 'Could not assign the inspector.',
-    eyebrowInspector: 'Inspector',
-    eyebrow: 'Inspections',
     title: 'Inspections',
-    assignHint: 'Assign an inspector by their identifier. The inspector will see the inspection in their list.',
     emptyInspector: 'Inspections assigned to you will appear here.',
     emptyStaff: 'Inspections are created automatically when a request enters the “Inspection scheduled” stage.',
     empty: 'No inspections',
@@ -426,6 +459,7 @@ const en: typeof ru = {
     saveConflict: 'The inspection was changed by someone else — refresh and retry.',
     saveErr: 'Could not save.',
     photos: 'Photos',
+    noPhotos: 'No photos have been added.',
     addPhoto: 'Add photo',
     photoUploaded: 'uploaded',
     photoStub: 'registered, file not stored',
@@ -434,7 +468,7 @@ const en: typeof ru = {
     downloadPhoto: 'Download',
   },
   appraisals: {
-    eyebrow: 'Appraiser',
+    takeError: 'Could not take this appraisal.',
     title: 'Appraisals',
     empty: 'No appraisals',
     emptyHint: 'An appraisal is created automatically when a request enters the “Appraisal” stage.',
@@ -479,6 +513,11 @@ const en: typeof ru = {
     appraisalLink: 'Appraisal',
   },
 };
+
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language.startsWith('en') ? 'en' : 'ru';
+  document.title = `${i18n.t('brand.name')} · ${i18n.t('brand.tabTitle')}`;
+});
 
 void i18n
   .use(LanguageDetector)

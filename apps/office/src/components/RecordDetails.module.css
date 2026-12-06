@@ -1,0 +1,72 @@
+.subject {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.subjectHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.title {
+  justify-self: start;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+a.title {
+  color: var(--accent-strong);
+}
+
+a.title:hover {
+  text-decoration: underline;
+}
+
+.address,
+.secondary,
+.meta {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: var(--space-2);
+}
+
+.assignForm {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-2);
+  inline-size: min(100%, 17rem);
+  text-align: start;
+}
+
+.assignButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 65rem) {
+  .actions {
+    justify-content: start;
+  }
+}

@@ -54,14 +54,11 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
   }
 
   const frozen = (err: unknown) => err instanceof ApiError && err.status === 409;
-  const updateConflict = (err: unknown) => err instanceof ApiError && err.status === 409;
 
   const saveError = update.isError
-    ? updateConflict(update.error)
+    ? frozen(update.error)
       ? t('appraisals.saveConflict')
-      : frozen(update.error)
-        ? t('appraisals.frozen')
-        : t('appraisals.saveErr')
+      : t('appraisals.saveErr')
     : null;
 
   const completeError = complete.isError
@@ -73,14 +70,14 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
   return (
     <div className={styles.detail}>
       <div className={styles.meta}>
-        <Badge tone={done ? 'go' : 'warn'}>{t(`apprStatus.${appraisal.status}`)}</Badge>
+        <Badge>{t(`apprStatus.${appraisal.status}`)}</Badge>
         <span>{t('appraisals.createdOn', { date: formatDate(appraisal.created_at) })}</span>
 
         {!done && (
           <Button
             size="sm"
             variant="primary"
-            disabled={!appraisal.report_s3_key || !appraisal.market_value || uploadReport.isPending}
+            disabled={!appraisal.report_s3_key || !appraisal.market_value || uploadReport.isPending || update.isPending}
             loading={complete.isPending}
             onClick={() => complete.mutate(appraisal.id)}
             className={styles.completeBtn}
@@ -132,15 +129,12 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
               <Button loading={update.isPending} onClick={save}>
                 {t('appraisals.save')}
               </Button>
-              {saved && !update.isPending && <span className={styles.savedNote}>{t('appraisals.saveOk')}</span>}
+              {saved && !update.isPending && <span className={styles.savedNote} role="status">{t('appraisals.saveOk')}</span>}
             </div>
           )}
           {saveError && <Callout tone="danger">{saveError}</Callout>}
         </div>
       </Card>
-
-      {/* Apartment appraisal calculator with interactive 4 analogs & live breakdown */}
-      <ApartmentCalculator appraisal={appraisal} />
 
       <Card>
         <CardHeader title={t('appraisals.report')} />
@@ -175,6 +169,7 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
           )}
         </div>
       </Card>
+      <div className={styles.calculation}><ApartmentCalculator appraisal={appraisal} /></div>
     </div>
   );
 }
