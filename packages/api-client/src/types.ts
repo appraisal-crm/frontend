@@ -36,8 +36,8 @@ export type InspectionStatus = 'scheduled' | 'completed';
 export interface Photo {
   id: string;
   inspection_id: string;
-  object_key: string;
-  created_at: string;
+  s3_key: string;
+  uploaded_at: string;
 }
 
 export interface Inspection {
@@ -47,6 +47,7 @@ export interface Inspection {
   status: InspectionStatus;
   notes: string | null;
   property_data: Record<string, unknown> | null;
+  photos?: Photo[];
   created_at: string;
   updated_at: string;
 }
