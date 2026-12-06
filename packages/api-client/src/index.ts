@@ -16,12 +16,13 @@ import type {
   UpdateAppraisalInput,
   UpdateInspectionInput,
   UploadReportResponse,
+  Photo,
 } from './types';
 
 export interface ApiClientConfig {
   requestApiUrl: string;
   inspectApiUrl: string;
-  /** Optional: the client portal never talks to review-service. */
+  /** Needed by the office and the client report download. */
   reviewApiUrl?: string;
   /** Returns the current bearer token, or undefined when logged out. */
   getToken: () => string | undefined;
@@ -81,6 +82,8 @@ export interface ApiClient {
     get: (id: string) => Promise<Inspection>;
     update: (id: string, input: UpdateInspectionInput) => Promise<Inspection>;
     addPhoto: (id: string, filename: string) => Promise<AddPhotoResponse>;
+    confirmPhoto: (id: string, key: string) => Promise<Photo>;
+    downloadPhoto: (id: string, photoId: string) => Promise<{ url: string }>;
     complete: (id: string) => Promise<Inspection>;
     listInspectors: () => Promise<Inspector[]>;
   };
@@ -93,9 +96,11 @@ export interface ApiClient {
     addComparable: (id: string, data: Record<string, unknown>) => Promise<Comparable>;
     deleteComparable: (id: string, comparableId: string) => Promise<void>;
     uploadReport: (id: string, filename: string) => Promise<UploadReportResponse>;
+    confirmReport: (id: string, key: string) => Promise<void>;
     complete: (id: string) => Promise<Appraisal>;
     calculateApartment: (id: string, input: ApartmentCalculationInput) => Promise<Appraisal>;
   };
+  downloadReport: (requestId: string) => Promise<{ url: string }>;
   formulas: {
     getApartmentConfig: () => Promise<ApartmentFormulaConfig>;
     updateApartmentConfig: (config: ApartmentFormulaConfig) => Promise<ApartmentFormulaConfig>;
@@ -128,6 +133,8 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       get: (id) => inspApi('GET', `/inspections/${id}`),
       update: (id, input) => inspApi('PATCH', `/inspections/${id}`, input),
       addPhoto: (id, filename) => inspApi('POST', `/inspections/${id}/photos`, { filename }),
+      confirmPhoto: (id, key) => inspApi('POST', `/inspections/${id}/photos/confirm`, { s3_key: key }),
+      downloadPhoto: (id, photoId) => inspApi('GET', `/inspections/${id}/photos/${photoId}`),
       complete: (id) => inspApi('POST', `/inspections/${id}/complete`),
       listInspectors: () => inspApi('GET', '/inspectors'),
     },
@@ -143,9 +150,11 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       deleteComparable: (id, comparableId) =>
         reviewApi('DELETE', `/appraisals/${id}/comparables/${comparableId}`),
       uploadReport: (id, filename) => reviewApi('POST', `/appraisals/${id}/report`, { filename }),
+      confirmReport: (id, key) => reviewApi('POST', `/appraisals/${id}/report/confirm`, { s3_key: key }),
       complete: (id) => reviewApi('POST', `/appraisals/${id}/complete`),
       calculateApartment: (id, input) => reviewApi('POST', `/appraisals/${id}/calculate-apartment`, input),
     },
+    downloadReport: (requestId) => reviewApi('GET', `/reports/${requestId}`),
     formulas: {
       getApartmentConfig: () => reviewApi('GET', '/settings/apartment-formula'),
       updateApartmentConfig: (cfg) => reviewApi('PUT', '/settings/apartment-formula', cfg),
