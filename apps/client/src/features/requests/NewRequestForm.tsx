@@ -20,8 +20,10 @@ export function NewRequestForm() {
         email: z.string().min(1, t('form.errEmailRequired')).email(t('form.errEmailFormat')),
         phone_number: z
           .string()
+          .trim()
           .min(1, t('form.errPhoneRequired'))
-          .regex(/^\+?[0-9\s()-]{7,}$/, t('form.errPhoneFormat')),
+          .transform((value) => value.replace(/[\s()-]/g, ''))
+          .pipe(z.string().regex(/^\+?[1-9]\d{7,14}$/, t('form.errPhoneFormat'))),
         object_type: z.enum(objectTypes),
         address: z.string().max(500).optional(),
       }),
@@ -39,9 +41,11 @@ export function NewRequestForm() {
     defaultValues: { object_type: 'apartment', email: '', phone_number: '', address: '' },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
-    await create.mutateAsync({ ...values, address: values.address || undefined });
-    reset();
+  const onSubmit = handleSubmit((values) => {
+    create.mutate(
+      { ...values, address: values.address || undefined },
+      { onSuccess: () => reset() },
+    );
   });
 
   return (
@@ -51,7 +55,7 @@ export function NewRequestForm() {
       </Field>
 
       <Field label={t('form.phone')} htmlFor="phone" error={errors.phone_number?.message}>
-        <Input id="phone" inputMode="tel" placeholder="+7 900 000-00-00" {...register('phone_number')} />
+        <Input id="phone" inputMode="tel" autoComplete="tel" placeholder="+7 900 000-00-00" {...register('phone_number')} />
       </Field>
 
       <Field label={t('form.objectType')} htmlFor="object_type">
