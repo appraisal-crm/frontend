@@ -44,20 +44,19 @@ export function useUpdateInspection(id: string) {
 
 export function useAddPhoto(id: string) {
   const api = useApi();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: async (file: File) => {
-      const res = await api.inspections.addPhoto(id, file.name);
-      // The bytes go straight to object storage via the presigned URL; with the
-      // S3 stub this PUT fails — the photo row still exists, so surface both states.
-      let uploaded = false;
-      try {
-        const put = await fetch(res.upload_url, { method: 'PUT', body: file });
-        uploaded = put.ok;
-      } catch {
-        uploaded = false;
-      }
-      return { ...res, uploaded };
+      const slot = await api.inspections.addPhoto(id, file.name);
+      const put = await fetch(slot.upload_url, {
+        method: 'PUT',
+        headers: { 'If-None-Match': '*' },
+        body: file,
+      });
+      if (!put.ok) throw new Error(`Upload failed with HTTP ${put.status}`);
+      return api.inspections.confirmPhoto(id, slot.photo.s3_key);
     },
+    onSuccess: () => qc.invalidateQueries({ queryKey: inspectionKey(id) }),
   });
 }
 

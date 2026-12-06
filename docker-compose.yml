@@ -14,6 +14,7 @@ services:
       - VITE_KEYCLOAK_CLIENT_ID=appraisal-frontend
       - VITE_REQUEST_API_URL=http://localhost:8080
       - VITE_INSPECT_API_URL=http://localhost:8082
+      - VITE_REVIEW_API_URL=http://localhost:8084
     networks:
       - default
       - appraisal_shared

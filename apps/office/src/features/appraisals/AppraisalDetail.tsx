@@ -29,7 +29,6 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
     }
   }, [appraisal.market_value]);
 
-  const [reportUploaded, setReportUploaded] = useState<boolean | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const done = appraisal.status === 'completed';
@@ -45,13 +44,8 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
   function onReportPicked(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setReportUploaded(null);
-    uploadReport.mutate(file, {
-      onSuccess: (res) => {
-        setReportUploaded(res.uploaded);
-        if (fileRef.current) fileRef.current.value = '';
-      },
-    });
+    e.target.value = '';
+    uploadReport.mutate(file);
   }
 
   const frozen = (err: unknown) => err instanceof ApiError && err.status === 409;
@@ -81,6 +75,7 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
           <Button
             size="sm"
             variant="primary"
+            disabled={!appraisal.report_s3_key || !appraisal.market_value || uploadReport.isPending}
             loading={complete.isPending}
             onClick={() => complete.mutate(appraisal.id)}
             className={styles.completeBtn}
@@ -136,16 +131,12 @@ export function AppraisalDetail({ appraisal }: { appraisal: Appraisal }) {
       <Card>
         <CardHeader title={t('appraisals.report')} />
         <div className={styles.form}>
-          <Callout tone="info">{t('appraisals.reportNote')}</Callout>
+          {!done && <Callout tone="info">{t('appraisals.reportNote')}</Callout>}
+          {uploadReport.isError && <Callout tone="danger">{t('appraisals.reportUploadError')}</Callout>}
           {appraisal.report_s3_key && (
             <div className={styles.reportRow}>
               <FileText size={14} />
               <code className={styles.mono}>{appraisal.report_s3_key.split('/').pop()}</code>
-              {reportUploaded != null && (
-                <span className={reportUploaded ? styles.reportOk : styles.reportStub}>
-                  {reportUploaded ? t('appraisals.reportUploaded') : t('appraisals.reportStub')}
-                </span>
-              )}
             </div>
           )}
           {!done && (
