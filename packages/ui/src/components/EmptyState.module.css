@@ -5,9 +5,9 @@
   text-align: center;
   gap: 6px;
   padding: var(--space-12) var(--space-6);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 .icon {
   display: grid;
@@ -16,9 +16,8 @@
   height: 44px;
   margin-bottom: var(--space-2);
   border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--ink-faint);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
 }
 .title {
   font-family: var(--font-display);

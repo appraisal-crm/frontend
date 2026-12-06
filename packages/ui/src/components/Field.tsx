@@ -1,8 +1,10 @@
 import {
+  cloneElement,
   forwardRef,
   useId,
   type InputHTMLAttributes,
-  type ReactNode,
+  type AriaAttributes,
+  type ReactElement,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
@@ -18,19 +20,27 @@ export function Field({
   label: string;
   error?: string;
   hint?: string;
-  htmlFor?: string;
-  children: ReactNode;
+  htmlFor: string;
+  children: ReactElement<AriaAttributes>;
 }) {
+  const feedbackId = useId();
+  const describedBy = [children.props['aria-describedby'], (error || hint) && feedbackId]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div className={styles.field} data-invalid={error ? '' : undefined}>
       <label className={styles.label} htmlFor={htmlFor}>
         {label}
       </label>
-      {children}
+      {cloneElement(children, {
+        'aria-describedby': describedBy || undefined,
+        'aria-invalid': error ? true : children.props['aria-invalid'],
+      })}
       {error ? (
-        <p className={styles.error}>{error}</p>
+        <p id={feedbackId} className={styles.error}>{error}</p>
       ) : hint ? (
-        <p className={styles.hint}>{hint}</p>
+        <p id={feedbackId} className={styles.hint}>{hint}</p>
       ) : null}
     </div>
   );

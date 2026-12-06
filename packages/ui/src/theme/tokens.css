@@ -1,41 +1,40 @@
-/* Design tokens — "drafting / measured" identity for the Appraisal CRM.
-   Palette grounded in surveying: draughting paper, graphite, surveyor orange. */
 :root {
-  /* — surfaces — */
+  color-scheme: light;
   --paper: #f4f5f2;
   --surface: #ffffff;
-  --surface-sunken: #eceeea;
-  --surface-inset: #f8f9f7;
-
-  /* — ink — */
+  --surface-sunken: #eeefe9;
+  --surface-inset: #f8f8f4;
   --ink: #171a17;
-  --ink-muted: #5c625a;
-  --ink-faint: #8a9086;
-  --on-accent: #fff7f3;
+  --ink-muted: #4f554d;
+  --ink-faint: #60665b;
+  --line: #dddfd7;
+  --line-strong: #aeb3a6;
 
-  /* — lines — */
-  --line: #dee1db;
-  --line-strong: #c7cbc3;
+  --accent: #806521;
+  --accent-strong: #634b15;
+  --accent-wash: #f3eddb;
+  --brand-gold: #c9b16a;
+  --action: var(--brand-gold);
+  --action-hover: #bea45e;
+  --on-accent: #1b180f;
+  --go: #14674c;
+  --go-wash: #e5f5ec;
+  --warn: #825010;
+  --warn-wash: #fff1d9;
+  --danger: #a42636;
+  --danger-wash: #fbe9ed;
 
-  /* — accent: surveyor orange — */
-  --accent: #e4551f;
-  --accent-strong: #b83f12;
-  --accent-wash: #fbeade;
+  --nav-bg: #efefe9;
+  --nav-ink: #171a17;
+  --nav-muted: #52584d;
+  --nav-line: #dddfd7;
+  --nav-active: #eae0c6;
 
-  /* — semantic — */
-  --go: #2f7d57;
-  --go-wash: #e6f0ea;
-  --warn: #b9770c;
-  --warn-wash: #f7efdd;
-  --danger: #c0392b;
-  --danger-wash: #f8e7e4;
-
-  /* — type — */
   --font-display: "Manrope", system-ui, -apple-system, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
 
-  --text-2xs: 0.6875rem;
+  --text-2xs: 0.75rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -45,7 +44,7 @@
   --text-3xl: 2.875rem;
   --text-4xl: 3.75rem;
 
-  --tracking-label: 0.09em;
+  --tracking-label: 0.055em;
 
   /* — space — */
   --space-1: 4px;
@@ -61,57 +60,40 @@
   --space-20: 80px;
 
   /* — radius — */
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
+  --radius-sm: 3px;
+  --radius: 3px;
+  --radius-lg: 4px;
+  --radius-pill: 2px;
 
-  /* — elevation (low, cool) — */
-  --shadow-sm: 0 1px 2px rgba(23, 26, 23, 0.05);
-  --shadow-md: 0 6px 20px -8px rgba(23, 26, 23, 0.16);
-  --shadow-lg: 0 20px 48px -16px rgba(23, 26, 23, 0.22);
-
-  --ring: 0 0 0 3px var(--accent-wash), 0 0 0 4.5px var(--accent);
-
-  --header-h: 68px;
-  --content-max: 1200px;
+  --ring: 0 0 0 3px var(--accent-wash), 0 0 0 5px var(--accent);
+  --header-h: 64px;
+  --content-max: 1280px;
 }
 
-/* — dark theme: charcoal drafting board, brighter surveyor orange — */
-:root[data-theme="dark"] {
-  --paper: #16181a;
-  --surface: #1e2124;
-  --surface-sunken: #191b1e;
-  --surface-inset: #202327;
-
-  --ink: #eceeea;
-  --ink-muted: #a2a8a0;
-  --ink-faint: #6e746c;
-  --on-accent: #fff7f3;
-
-  --line: #2c2f33;
-  --line-strong: #3a3e42;
-
-  --accent: #f1662e;
-  --accent-strong: #ff7a45;
-  --accent-wash: #2a1c14;
-
-  --go: #4fa97b;
-  --go-wash: #16241c;
-  --warn: #d69a3c;
-  --warn-wash: #2a2113;
-  --danger: #e05a4c;
-  --danger-wash: #2a1715;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 24px -10px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 24px 56px -18px rgba(0, 0, 0, 0.7);
-  --ring: 0 0 0 3px var(--accent-wash), 0 0 0 4.5px var(--accent);
-}
-
-:root {
-  color-scheme: light;
-}
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --paper: #171917;
+  --surface: #20231f;
+  --surface-sunken: #2a2e27;
+  --surface-inset: #1b1e19;
+  --ink: #eff0e9;
+  --ink-muted: #c2c6bb;
+  --ink-faint: #aeb3a5;
+  --line: #3a4037;
+  --line-strong: #6b7364;
+  --accent: var(--brand-gold);
+  --accent-strong: #ebd69b;
+  --accent-wash: #383221;
+  --action-hover: #e3cb8b;
+  --go: #8ce2bd;
+  --go-wash: #1d3d37;
+  --warn: #f9d18c;
+  --warn-wash: #473622;
+  --danger: #ffabb7;
+  --danger-wash: #4a2b3b;
+  --nav-bg: #1c1f1b;
+  --nav-ink: #eff0e9;
+  --nav-muted: #c2c6bb;
+  --nav-line: #383e34;
+  --nav-active: #383221;
 }
