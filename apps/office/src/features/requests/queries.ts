@@ -4,11 +4,11 @@ import { useApi } from '../../lib/useApi';
 
 const REQUESTS_KEY = ['office', 'requests'] as const;
 
-export function useRequests() {
+export function useRequests(page: number, limit: number) {
   const api = useApi();
   return useQuery({
-    queryKey: REQUESTS_KEY,
-    queryFn: () => api.requests.list(),
+    queryKey: [...REQUESTS_KEY, page, limit],
+    queryFn: () => api.requests.listPage({ page, limit }),
   });
 }
 

@@ -55,23 +55,35 @@ function makeRequest(baseUrl: string, getToken: () => string | undefined) {
   };
 }
 
+export interface PageOptions {
+  page: number;
+  limit: number;
+}
+
+export type ListResponse<T> = T[] | { data: T[]; page: number; limit: number };
+
+function listPath(path: string, options?: PageOptions): string {
+  return options ? `${path}?page=${options.page}&limit=${options.limit}` : path;
+}
+
 export interface ApiClient {
   requests: {
     create: (input: CreateRequestInput) => Promise<AppraisalRequest>;
     list: () => Promise<AppraisalRequest[]>;
+    listPage: (options: PageOptions) => Promise<ListResponse<AppraisalRequest>>;
     get: (id: string) => Promise<AppraisalRequest>;
     changeStatus: (id: string, status: RequestStatus) => Promise<AppraisalRequest>;
     update: (id: string, fields: Partial<Pick<AppraisalRequest, 'object_type' | 'address'>>) => Promise<AppraisalRequest>;
   };
   inspections: {
-    list: () => Promise<Inspection[] | { data: Inspection[] }>;
+    list: (options?: PageOptions) => Promise<ListResponse<Inspection>>;
     get: (id: string) => Promise<Inspection>;
     update: (id: string, input: UpdateInspectionInput) => Promise<Inspection>;
     addPhoto: (id: string, filename: string) => Promise<AddPhotoResponse>;
     complete: (id: string) => Promise<Inspection>;
   };
   appraisals: {
-    list: () => Promise<Appraisal[] | { data: Appraisal[] }>;
+    list: (options?: PageOptions) => Promise<ListResponse<Appraisal>>;
     /** The appraisal of a request — 0/1-element list from the backend. */
     getByRequest: (requestId: string) => Promise<Appraisal | null>;
     get: (id: string) => Promise<Appraisal>;
@@ -104,19 +116,20 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
         const res = await reqApi<AppraisalRequest[] | { data: AppraisalRequest[] }>('GET', '/requests');
         return Array.isArray(res) ? res : res.data;
       },
+      listPage: (options) => reqApi('GET', listPath('/requests', options)),
       get: (id) => reqApi('GET', `/requests/${id}`),
       changeStatus: (id, status) => reqApi('PATCH', `/requests/${id}/status`, { status }),
       update: (id, fields) => reqApi('PATCH', `/requests/${id}`, fields),
     },
     inspections: {
-      list: () => inspApi('GET', '/inspections'),
+      list: (options) => inspApi('GET', listPath('/inspections', options)),
       get: (id) => inspApi('GET', `/inspections/${id}`),
       update: (id, input) => inspApi('PATCH', `/inspections/${id}`, input),
       addPhoto: (id, filename) => inspApi('POST', `/inspections/${id}/photos`, { filename }),
       complete: (id) => inspApi('POST', `/inspections/${id}/complete`),
     },
     appraisals: {
-      list: () => reviewApi('GET', '/appraisals'),
+      list: (options) => reviewApi('GET', listPath('/appraisals', options)),
       getByRequest: async (requestId) => {
         const res = await reviewApi<Appraisal[]>('GET', `/appraisals?request_id=${requestId}`);
         return res[0] ?? null;

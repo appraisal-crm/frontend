@@ -4,7 +4,11 @@ import { initReactI18next } from 'react-i18next';
 
 const ru = {
   brand: { name: 'АВАНГАРД', sub: 'рабочее место' },
-  common: { signIn: 'Войти', signOut: 'Выйти', loading: 'Загрузка', ok: 'ОК', cancel: 'Отмена', add: 'Добавить', delete: 'Удалить' },
+  common: {
+    pagination: 'Страницы',
+    previousPage: 'Назад',
+    nextPage: 'Далее',
+    currentPage: 'Страница {{page}}', signIn: 'Войти', signOut: 'Выйти', loading: 'Загрузка', ok: 'ОК', cancel: 'Отмена', add: 'Добавить', delete: 'Удалить' },
   theme: { light: 'Светлая тема', dark: 'Тёмная тема' },
   lang: { switch: 'English' },
   nav: { requests: 'Заявки', inspections: 'Осмотры', appraisals: 'Оценки', formulas: 'Формулы' },
@@ -228,7 +232,11 @@ const ru = {
 
 const en: typeof ru = {
   brand: { name: 'AVANGARD', sub: 'staff workspace' },
-  common: { signIn: 'Sign in', signOut: 'Sign out', loading: 'Loading', ok: 'OK', cancel: 'Cancel', add: 'Add', delete: 'Delete' },
+  common: {
+    pagination: 'Pagination',
+    previousPage: 'Previous',
+    nextPage: 'Next',
+    currentPage: 'Page {{page}}', signIn: 'Sign in', signOut: 'Sign out', loading: 'Loading', ok: 'OK', cancel: 'Cancel', add: 'Add', delete: 'Delete' },
   theme: { light: 'Light theme', dark: 'Dark theme' },
   lang: { switch: 'Русский' },
   nav: { requests: 'Requests', inspections: 'Inspections', appraisals: 'Appraisals', formulas: 'Formulas' },

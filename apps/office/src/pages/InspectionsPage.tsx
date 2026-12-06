@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useAuth } from '@appraisal/auth';
 import { Callout, EmptyState, Spinner } from '@appraisal/ui';
 import { HardHat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHead } from '../components/PageHead';
+import { OFFICE_PAGE_SIZE, Pagination } from '../components/Pagination';
 import { useInspections } from '../features/inspections/queries';
 import { InspectionsTable } from '../features/inspections/InspectionsTable';
 import styles from './page.module.css';
@@ -12,14 +14,17 @@ export function InspectionsPage() {
   const { t } = useTranslation();
   const isInspector = hasRole('inspector');
   const canAssign = hasRole('appraiser') || hasRole('admin');
-  const { data, isPending, isError } = useInspections();
+  const [page, setPage] = useState(1);
+  const { data: result, isPending, isError } = useInspections(page, OFFICE_PAGE_SIZE);
+  const pageInfo = result && !Array.isArray(result) ? result : undefined;
+  const data = (Array.isArray(result) ? result : result?.data) ?? [];
 
   return (
     <div>
       <PageHead
         eyebrow={isInspector && !canAssign ? t('inspections.eyebrowInspector') : t('inspections.eyebrow')}
         title={t('inspections.title')}
-        count={data?.length}
+        count={result ? data.length : undefined}
       />
 
       {canAssign && <Callout tone="info">{t('inspections.assignHint')}</Callout>}
@@ -39,6 +44,7 @@ export function InspectionsPage() {
           <InspectionsTable inspections={data} canAssign={canAssign} isInspector={isInspector} />
         )}
       </div>
+      <Pagination page={page} canGoNext={!!pageInfo && data.length === pageInfo.limit} onChange={setPage} />
     </div>
   );
 }
