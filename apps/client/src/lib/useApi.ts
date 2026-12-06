@@ -10,6 +10,7 @@ export function useApi(): ApiClient {
     () =>
       createApiClient({
         requestApiUrl: config.requestApiUrl,
+        reviewApiUrl: config.reviewApiUrl,
         inspectApiUrl: config.inspectApiUrl,
         getToken,
       }),
